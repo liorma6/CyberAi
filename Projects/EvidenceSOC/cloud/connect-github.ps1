@@ -43,8 +43,8 @@ try {
     if (!$project.link.repoId -or $project.rootDirectory -ne 'Projects/EvidenceSOC' -or
         $project.link.productionBranch -ne 'main') { throw 'Git project settings could not be verified.' }
 
-    # Reuse a Preview already triggered by the branch push, including an in-progress build.
-    $query = "/v6/deployments?projectId=$($project.id)&meta-githubCommitSha=$sha&limit=20"
+    # Use one query parameter with npx.cmd. Match the SHA and branch in PowerShell below.
+    $query = "/v7/deployments?projectId=$($project.id)"
     $recent = (Invoke-Vercel api $query --raw | Out-String) | ConvertFrom-Json
     $preview = $recent.deployments | Where-Object {
         $_.target -in @($null, 'preview') -and $_.meta.githubCommitSha -eq $sha -and
