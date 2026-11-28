@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {"maxDuration": 120, "excludeFiles": "{public/**,node_modules/**}"}
+  },
+  "rewrites": [
+    {"source": "/api/import", "destination": "/api/index?route=import"},
+    {"source": "/api/import-staged", "destination": "/api/index?route=import-staged"},
+    {"source": "/api/cases", "destination": "/api/index?route=cases"},
+    {"source": "/api/cases/:id", "destination": "/api/index?route=cases/:id"},
+    {"source": "/api/cases/:id/briefing", "destination": "/api/index?route=cases/:id/briefing"},
+    {"source": "/stage7", "destination": "/stage7/index.html"},
+    {"source": "/stage7/:role(R1|R2)", "destination": "/stage7/:role/index.html"}
+  ],
+  "headers": [
+    {"source": "/(.*)", "headers": [
+      {"key": "Referrer-Policy", "value": "no-referrer"},
+      {"key": "X-Content-Type-Options", "value": "nosniff"},
+      {"key": "X-Frame-Options", "value": "DENY"}
+    ]}
+  ]
+}

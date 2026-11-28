@@ -205,11 +205,11 @@ function renderReview() {
   const key = state.current, live = state.reviews.get(key);
   const chosen = live || state.baseline, r = chosen.review;
   const wrap = el("div", "review"), head = el("div", "review-head"), controls = el("div", "review-controls");
-  const ask = button(state.pending.has(key) ? "Llama is reviewing…" : live ? "Regenerate briefing" : "Ask local Llama", "action", askLlama);
+  const ask = button(state.pending.has(key) ? "Llama is reviewing…" : live ? "Regenerate briefing" : state.cloud ? "Ask cloud Llama" : "Ask local Llama", "action", askLlama);
   ask.disabled = state.pending.has(key);
   if (live) controls.append(button("Use template", "secondary", () => { state.reviews.delete(key); state.errors.delete(key); renderReview(); }));
   controls.append(ask); head.append(el("h3", "section-heading", "Analyst briefing"), controls); wrap.append(head);
-  const source = live ? "Local Ollama · " + live.model + " · " + live.metrics.wall_seconds + " s" : "Source · deterministic template";
+  const source = live ? (live.source === "vercel-ai-gateway" ? "Vercel AI Gateway" : "Local Ollama") + " · " + live.model + " · " + live.metrics.wall_seconds + " s" : "Source · deterministic template";
   wrap.append(el("p", "small", source));
   if (state.errors.has(key)) {const error = el("p", "error", "Llama unavailable. " + state.errors.get(key));error.setAttribute("role","alert");wrap.append(error);}
   const facts = reviewSection("Observed facts");
@@ -309,6 +309,7 @@ async function openCase() {
 async function init() {
   try {
     const data = await api("/api/cases");
+    state.cloud = data.runtime === "cloud";
     state.rows = data.cases; state.byId = new Map(data.cases.map(row => [row.case_id, row]));
     state.storage = "evidencesoc:desk:v1:" + data.provenance.manifest_sha256 + ":";
     readNotes();
@@ -340,7 +341,14 @@ $("dataset-zip").addEventListener("change", async event => {
   input.disabled = true;
   $("import-status").textContent = "Verifying event streams and building the casebook…";
   try {
-    const result = await api("/api/import", {method: "POST", headers: {"X-EvidenceSOC": "import"}, body: file});
+    if (file.size > 12 * 1024 * 1024) throw new Error("Choose a dataset ZIP of up to 12 MiB.");
+    let path = "/api/import", body = file;
+    if (state.cloud && file.size > 4 * 1024 * 1024) {
+      const {stageUpload} = await import("/cloud-upload.js");
+      body = await stageUpload(file);
+      path = "/api/import-staged";
+    }
+    const result = await api(path, {method: "POST", headers: {"X-EvidenceSOC": "import"}, body});
     const url = new URL("/", location.origin);
     url.searchParams.set("dataset", result.dataset);
     location.assign(url);

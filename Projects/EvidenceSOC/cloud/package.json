@@ -1,0 +1,12 @@
+{
+  "name": "evidencesoc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild upload-source.js --bundle --format=esm --outfile=public/cloud-upload.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "esbuild": "0.25.12"
+  }
+}

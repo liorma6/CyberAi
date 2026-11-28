@@ -10,6 +10,8 @@ The [stage 7 team guide](STAGE7-TEAM.md) contains the two blinded rating forms a
 
 ## Open EvidenceSOC
 
+The [Vercel Hobby deployment guide](cloud/DEPLOY.md) covers publishing the desk, running cloud Llama, and opening uploaded datasets while the team computers are off.
+
 From `Projects/EvidenceSOC`, use the Python environment containing [the detector dependencies](requirements-ml.txt). The first command generates or verifies the reproducible synthetic dataset.
 
 ```powershell

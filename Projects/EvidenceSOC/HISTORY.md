@@ -4,6 +4,8 @@ Work is published to `liorma6/CyberAi` on `feature/evidencesoc`. GitHub's [branc
 
 ## Milestones
 
+On 2026-11-28 the `feature/evidencesoc-cloud` branch added a Vercel Hobby deployment target, private imports, the hosted Llama adapter, and regression tests for cloud routes and free-quota behavior. The [deployment guide](cloud/DEPLOY.md) includes production verification.
+
 | Date | Commit | Change | GitHub Actions |
 | --- | --- | --- | --- |
 | 2026-11-19 | [b3986ea](https://github.com/liorma6/CyberAi/commit/b3986ea2c9166723bb96c8c0ac380b5da3e2a80c) | Created the EvidenceSOC project directory. | Workflow introduced later. |
