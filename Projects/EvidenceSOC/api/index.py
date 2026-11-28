@@ -1,4 +1,4 @@
-"""WSGI entry point, placed under api/ by prepare_vercel.py."""
+"""Vercel WSGI entry point for the EvidenceSOC case API."""
 from pathlib import Path
 import sys
 

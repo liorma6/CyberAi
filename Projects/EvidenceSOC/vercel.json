@@ -2,10 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "fluid": true,
-  "buildCommand": "npm run build",
+  "buildCommand": "python3 prepare_vercel.py --public-only && npm run build",
   "outputDirectory": "public",
   "functions": {
-    "api/index.py": {"maxDuration": 120, "excludeFiles": "{public/**,node_modules/**}"}
+    "api/index.py": {"maxDuration": 120, "excludeFiles": "{public/**,node_modules/**,runs/**,.venv/**,.uv-cache/**,submission/**,test_*.py,*.md,*.zip,*.png,*.webp}"}
   },
   "rewrites": [
     {"source": "/api/import", "destination": "/api/index?route=import"},

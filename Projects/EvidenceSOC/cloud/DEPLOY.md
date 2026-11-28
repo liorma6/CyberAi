@@ -2,27 +2,19 @@
 
 The deployed workspace can run while the team's computers are off. It runs the same Python detection, evidence lookup and case correlation as the local application. The live cloud briefing uses Meta Llama 3.3 70B through AI Gateway. The course report describes the separate local Ollama and RTX experiments.
 
-## Prepare the source
+## Deploy from GitHub
 
-From `Projects/EvidenceSOC`, prepare the project in PowerShell. Sign in with your browser. On first setup, select your **Hobby** team and create or choose **evidencesoc**. The link is saved in the generated directory and persists when the generator is run again.
+The existing Vercel project is `liorma6s-projects/evidencesoc`. Connect it to `liorma6/CyberAi` using **Other** as the framework, **Projects/EvidenceSOC** as the Root Directory and **main** as the Production Branch. The build reads the checked-in API entry points, generates public assets with Python and bundles the browser upload client using the npm lockfile. The Python function has its own runtime dependencies in `api/requirements.txt`.
 
-```powershell
-python prepare_vercel.py
-npx.cmd --yes vercel login
-Set-Location -LiteralPath "./runs/vercel-project"
-npx.cmd --yes vercel link
-```
-
-In the linked directory, enable large Python functions for Production, then deploy:
+For the first connection, run the following in the repository owner's authenticated PowerShell from `Projects/EvidenceSOC` on `feature/evidencesoc-cloud`:
 
 ```powershell
-npx.cmd vercel env add VERCEL_SUPPORT_LARGE_FUNCTIONS --environment production --value 1 --force --yes
-if ($LASTEXITCODE -eq 0) { npx.cmd vercel --prod }
+.\cloud\connect-github.ps1
 ```
 
-The scientific Python dependencies reached 239.55 MB on the first hosted build, above its 225 MB standard bundle threshold. The project enables Fluid compute in `vercel.json`. The Production variable opts into Vercel's large functions beta, which supports bundles up to 5 GB on eligible projects with Active CPU. It is a one-time team project setting. See [Vercel Functions limits](https://vercel.com/docs/functions/limitations#large-functions).
+This pushes the feature branch, configures the existing Vercel Hobby project and enables `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` in Preview and Production. It reuses or requests a Git-backed Preview for the pushed commit, waits for the build, and checks the home page, case index and a case briefing. The script prints the pull request link after those checks pass. If Vercel asks for repository access, grant its GitHub App access to **CyberAi**, then rerun the same command.
 
-The generator writes a project directory and `runs/EvidenceSOC-vercel.zip` containing the same sources. Publish that directory, which has the deployment manifest, Python entry point, pinned dependencies and public assets. Re-run the generator before subsequent deployments.
+After the Preview and GitHub checks pass, merge the pull request into `main` to deploy Production. Open the production alias while signed out and repeat the checks below. Subsequent feature branches get Previews and merges to `main` update Production. Vercel records the source commit on each Git deployment. A standalone source ZIP can still be generated with `python prepare_vercel.py` for offline transfer.
 
 ## Enable hosted imports and briefings
 

@@ -31,6 +31,17 @@ jobs:
         run: python -m pip install -r requirements-ml.txt
       - name: Test rules, evidence and the held-out model comparison
         run: python -m unittest -v
+      - uses: actions/setup-node@v4
+        if: matrix.python == '3.13'
+        with:
+          node-version: '24'
+      - name: Build the Vercel site from the Git checkout
+        if: matrix.python == '3.13'
+        run: |
+          npm ci --no-audit --no-fund
+          python3 prepare_vercel.py --public-only
+          npm run build
+          test -s public/index.html && test -s public/cloud-upload.js
       - name: Exercise the command-line demo
         run: |
           python -m evidencesoc > demo-output.json

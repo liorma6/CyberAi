@@ -1,7 +1,9 @@
-"""Prepare a self-contained Vercel project and matching source ZIP in runs/."""
+"""Build the public site from Git, or prepare a standalone Vercel source ZIP."""
+import argparse
 from io import BytesIO
+import json
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from generate_dataset import generate
 
@@ -11,21 +13,13 @@ MODULES = ("anomaly_detection", "attack_catalog", "case_review", "casebook", "de
            "rule_engine", "stage7_team")
 
 
-def sources():
-    paths = {f"{name}.py": f"{name}.py" for name in MODULES}
-    paths.update({"attack-snapshot.json": "attack-snapshot.json", "cloud/runtime.py": "cloud/runtime.py",
-                  "api/index.py": "cloud/index.py", "api/blob-token.mjs": "cloud/blob-token.mjs",
-                  "package.json": "cloud/package.json", "vercel.json": "cloud/vercel.json",
-                  "upload-source.js": "cloud/upload.js", "public/stage7/index.html": "stage7-team.html",
-                  "public/stage7/team.css": "stage7-team.css"})
+def public_files():
+    paths = {"public/stage7/index.html": "stage7-team.html", "public/stage7/team.css": "stage7-team.css"}
     for name in ("evidencesoc.css", "evidencesoc.js", "evidencesoc.webp"):
         paths["public/" + name] = name
     for name in ("EvidenceSOC-slides.pdf", "EvidenceSOC-slides.pptx", "EvidenceSOC-report.pdf"):
         paths["public/submission/" + name] = "submission/" + name
     files = {dst: (ROOT / src).read_bytes() for dst, src in paths.items()}
-    files["requirements.txt"] = (ROOT / "requirements-ml.txt").read_bytes().rstrip() + b"\nvercel-blob==0.6.2\n"
-    files[".python-version"] = b"3.13\n"
-    files[".vercelignore"] = b".vercel\nnode_modules\n__pycache__\n**/__pycache__\n"
     page = (ROOT / "evidencesoc.html").read_text(encoding="utf-8").replace("Local session", "Cloud session")
     page = page.replace('<input id="dataset-zip"', '<p>Use synthetic logs. Anyone with the resulting link can open this dataset.</p>'
                         '<p><a href="/sample-dataset.zip" download>Download a sample dataset</a></p><input id="dataset-zip"')
@@ -49,12 +43,38 @@ def sources():
     with ZipFile(sample, "w", ZIP_DEFLATED) as archive:
         for name, data in generate(43).items():
             if name == "manifest.json" or name.startswith("events/"):
-                archive.writestr(name, data)
+                archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
     files["public/sample-dataset.zip"] = sample.getvalue()
     return files
 
 
+def sources():
+    files = public_files()
+    runtime_files = [f"{module}.py" for module in MODULES]
+    runtime_files.extend(("attack-snapshot.json", "cloud/runtime.py", "cloud/upload.js",
+                          "api/index.py", "api/blob-token.mjs", "api/.python-version",
+                          "api/requirements.txt", "package.json", "package-lock.json"))
+    for name in runtime_files:
+        files[name] = (ROOT / name).read_bytes()
+    config = json.loads((ROOT / "vercel.json").read_bytes())
+    # The standalone package includes the rendered public files already.
+    config["buildCommand"] = "npm run build"
+    files["vercel.json"] = json.dumps(config, indent=2).encode()
+    files["requirements.txt"] = files["api/requirements.txt"]
+    files[".python-version"] = files["api/.python-version"]
+    files[".vercelignore"] = b".vercel\nnode_modules\n__pycache__\n**/__pycache__\n"
+    return files
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--public-only", action="store_true", help="Build the static files in public/ for Git deployments.")
+    if parser.parse_args().public_only:
+        for name, data in public_files().items():
+            dest = ROOT / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+        return
     target = ROOT / "runs/vercel-project"
     target.mkdir(parents=True, exist_ok=True)
     archive_path = target.parent / "EvidenceSOC-vercel.zip"

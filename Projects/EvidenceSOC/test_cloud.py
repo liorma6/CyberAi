@@ -8,7 +8,7 @@ from zipfile import ZIP_STORED, ZipFile
 
 from cloud import runtime
 from desk_import import FILES
-from prepare_vercel import sources
+from prepare_vercel import ROOT, public_files, sources
 
 
 def request(path, method="GET", body=b"", action="", query="", **headers):
@@ -34,6 +34,16 @@ class CloudTests(TestCase):
         self.assertIn("public/stage7/R1/form.js", self.files)
         with ZipFile(BytesIO(self.sample)) as archive:
             self.assertEqual(set(archive.namelist()), set(FILES))
+
+    def test_git_build_matches_standalone_assets_and_detector_versions(self):
+        self.assertEqual(public_files(), {k: v for k, v in self.files.items() if k.startswith("public/")})
+        config = json.loads((ROOT / "vercel.json").read_bytes())
+        self.assertIn("prepare_vercel.py --public-only", config["buildCommand"])
+        self.assertTrue((ROOT / "api/index.py").is_file())
+        cloud = set((ROOT / "api/requirements.txt").read_text().splitlines())
+        detector = {line for line in (ROOT / "requirements-ml.txt").read_text().splitlines()
+                    if line and not line.startswith("#")}
+        self.assertEqual(cloud, detector | {"vercel-blob==0.6.2"})
 
     def test_seed42_and_rewritten_routes(self):
         status, index = request("/api/index", query="route=cases")
