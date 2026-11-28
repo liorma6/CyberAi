@@ -53,11 +53,15 @@ The seed-42 desk listed 192 cases and 261 triggers. In file 011, the browser ope
 | --- | --- | --- | --- |
 | 2026-11-19 | [59e2476](https://github.com/liorma6/CyberAi/commit/59e2476d4f4e51ca3c51055cab1c9a0bc7b1c485) | Published detector, paired briefing and matched hardware experiments. Added verified dataset import and documented the browser restart test. | 32 tests passed locally. [CI reproduced the detector results on Python 3.13 and 3.14](https://github.com/liorma6/CyberAi/actions/runs/44518561571). |
 
-The [experiment report](EXPERIMENTS.md) links the raw results, figure and two independent rating packets. Human ratings and an independent teammate rerun await sign-off. [Stage 7 pull request](https://github.com/liorma6/CyberAi/pull/6)
+The [experiment report](EXPERIMENTS.md) links the raw results, figure and two independent rating packets. At initial publication, human ratings and the independent rerun were pending. The stage 8 entry records the returned data and rerun operator. [Stage 7 pull request](https://github.com/liorma6/CyberAi/pull/6)
 
 ### EvidenceSOC naming and stage 7 team handoff
 
 The [team handoff](https://github.com/liorma6/CyberAi/pull/7) unifies the product name, provides separate portable forms from the original blinded packets, and adds a logged independent rerun. [Implementation](https://github.com/liorma6/CyberAi/commit/309eebaa80ba59aed75284868232f613de4fd47e) · [33 tests on Python 3.13 and 3.14](https://github.com/liorma6/CyberAi/actions/runs/44521432333) · [Hebrew group instructions](STAGE7-TEAM.md).
+
+## Stage 8 · 28 November 2026
+
+Scored both returned blinded sheets and recorded the clean stage-7 rerun performed by Codex (33 tests passed). Prepared the four-page report, seven-slide talk and offline file-011 demonstration. [Submission and reproduction record](submission/README.md) · [Updated experimental results](EXPERIMENTS.md#returned-blinded-ratings-28-november-2026).
 
 ## Publishing and verification
 

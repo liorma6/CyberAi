@@ -1,0 +1,44 @@
+{
+  "R1": {
+    "baseline": {
+      "cases": 20,
+      "mean_gap": 0.25,
+      "mean_usefulness": 4
+    },
+    "llama": {
+      "cases": 20,
+      "mean_gap": 0,
+      "mean_usefulness": 3.4
+    },
+    "paired_usefulness": {
+      "template_preferred": 9,
+      "ties": 6,
+      "llama_preferred": 5
+    }
+  },
+  "R2": {
+    "baseline": {
+      "cases": 20,
+      "mean_gap": 0.2,
+      "mean_usefulness": 4.15
+    },
+    "llama": {
+      "cases": 20,
+      "mean_gap": 0,
+      "mean_usefulness": 3.7
+    },
+    "paired_usefulness": {
+      "template_preferred": 7,
+      "ties": 10,
+      "llama_preferred": 3
+    }
+  },
+  "preference_disagreements": [
+    "case-e-27c1445c4d8ce2794d80c50f",
+    "case-e-c1e08486a39069f493bb52ab",
+    "case-e-82e301f023aa2c568f01af8f",
+    "case-e-61b0d81fb60c498a61d9e4fe",
+    "case-e-b21352aeaeeaa345cb9bb441",
+    "case-e-0b563fd85d6f7fb7187cc428"
+  ]
+}

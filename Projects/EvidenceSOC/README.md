@@ -2,6 +2,8 @@
 
 EvidenceSOC investigates suspicious authentication activity and records the event IDs behind each observation. The five-event demo yields two investigation cases. For the full dataset, the historical rule engine detects suspicious patterns and measures alert workload on a separate calibration period.
 
+The [final submission](submission/README.md) includes the written report, seven-slide presentation with notes, and an offline demonstration of file 011.
+
 See the [development history](HISTORY.md) for published commits and their CI results.
 
 The [stage 7 team guide](STAGE7-TEAM.md) contains the two blinded rating forms and the independent rerun instructions.

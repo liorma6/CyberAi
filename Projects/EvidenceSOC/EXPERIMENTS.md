@@ -51,9 +51,18 @@ We selected 20 distinct files from the 192 seed-42 cases by cycling through sort
 
 The follow-up differed in 8 of 20 files. Support requires the exact reference set for the signal, source records within the case and a fresh replay of its triggering event. Coverage counts one available observation per trigger and fired rule, plus one forest observation per trigger. These measures assess the rendered facts and citation path. The option to select a second lead can increase coverage by design. Independent reviewers assess how useful the gaps and recommended checks are to an analyst.
 
-**Independent human ratings are pending.** Each reviewer receives 20 pairs with shuffled case order and balanced A/B source positions. The reviewers receive source records, the two unlabeled briefings and independent CSVs. They score the specificity of missing information (0–2) and usefulness for triage (1–5). Ties are allowed. Send only the assigned R1 or R2 folder from the reviewer archive to each person. Keep the measurements archive and report with the organizer until both sheets are returned. The scorer rejects incomplete or duplicate sheets. Its unit tests use synthetic ratings solely to check the scorer.
+### Returned blinded ratings (28 November 2026)
 
-The [team guide](STAGE7-TEAM.md) links the two portable rating forms and gives the independent reproduction and return instructions. The forms preserve the published study ID and A/B assignments.
+Both completed forms matched the published study and key. Each reviewer scored both methods on all 20 cases. Rows were joined by the underlying case ID because file codes and A/B positions differed by reviewer.
+
+| Reviewer | Usefulness / 5: template | Usefulness / 5: Llama | Gap specificity / 2: template | Gap specificity / 2: Llama | Template preferred | Ties | Llama preferred |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| R1 | 4.00 | 3.40 | 0.25 | 0.00 | 9 | 6 | 5 |
+| R2 | 4.15 | 3.70 | 0.20 | 0.00 | 7 | 10 | 3 |
+
+The reviewers agreed on 14/20 paired preferences (five template, three Llama, six ties). Four disagreements involved a tie and two were opposite preferences. The template averaged 4.075/5 and Llama 3.55/5 across reviewer-case ratings. Comments describe repeated hypotheses and gaps, scores from separate triggers that were hard to distinguish, and requests for shift, time-zone or identity-provider context. Several comments are compatible with treating zero as “nothing missing,” whereas the rubric defined zero as an absent or misleading gap statement. Original numeric entries were scored unchanged. Gap means are sensitive to this ambiguity. The panel and case sample are small and the reported differences are descriptive.
+
+[Numeric sheets, published-key scoring instructions and case-level disagreement IDs](submission/README.md#stage-7-evidence) · [Original study guide](STAGE7-TEAM.md)
 
 ## Matched CPU and GPU benchmark
 
@@ -101,4 +110,4 @@ python -m blind_review score key.json R1/ratings.csv R2/ratings.csv
 python -m plot_experiments stage7-measurements.zip stage7-results.png
 ```
 
-**Outstanding sign-off:** collect both independent reviewer sheets, record their per-method scores and disagreements, and have another teammate record their clean-checkout commit, environment, commands and results. The automated clean-data reproduction runs on both CI Python versions. An independent teammate rerun has not been recorded.
+**Recorded sign-off.** Two human rating sheets were received and scored. On 28 November 2026 Codex performed the clean-checkout reproduction at the team's request. Python 3.14.0 on Windows passed all 33 tests, including regeneration and comparison of seeds 42, 43 and 44. Execution is attributed to Codex. [Transcript, environment and scoring inputs](submission/README.md#stage-7-evidence).
