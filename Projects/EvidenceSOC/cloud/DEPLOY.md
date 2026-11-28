@@ -4,13 +4,23 @@ The deployed workspace can run while the team's computers are off. It runs the s
 
 ## Prepare the source
 
-From `Projects/EvidenceSOC`, run the following in PowerShell. The first command only needs Python. The second command signs into Vercel using your browser. The last command builds and publishes the prepared project. Select your personal **Hobby** scope, create or choose the **evidencesoc** project and keep the project directory at the default. Review the scope before confirming.
+From `Projects/EvidenceSOC`, prepare the project in PowerShell. Sign in with your browser. On first setup, select your **Hobby** team and create or choose **evidencesoc**. The link is saved in the generated directory and persists when the generator is run again.
 
 ```powershell
 python prepare_vercel.py
 npx.cmd --yes vercel login
-npx.cmd --yes vercel --cwd "./runs/vercel-project" --prod
+Set-Location -LiteralPath "./runs/vercel-project"
+npx.cmd --yes vercel link
 ```
+
+In the linked directory, enable large Python functions for Production, then deploy:
+
+```powershell
+npx.cmd vercel env add VERCEL_SUPPORT_LARGE_FUNCTIONS --environment production --value 1 --force --yes
+if ($LASTEXITCODE -eq 0) { npx.cmd vercel --prod }
+```
+
+The scientific Python dependencies reached 239.55 MB on the first hosted build, above its 225 MB standard bundle threshold. The project enables Fluid compute in `vercel.json`. The Production variable opts into Vercel's large functions beta, which supports bundles up to 5 GB on eligible projects with Active CPU. It is a one-time team project setting. See [Vercel Functions limits](https://vercel.com/docs/functions/limitations#large-functions).
 
 The generator writes a project directory and `runs/EvidenceSOC-vercel.zip` containing the same sources. Publish that directory, which has the deployment manifest, Python entry point, pinned dependencies and public assets. Re-run the generator before subsequent deployments.
 
