@@ -84,11 +84,43 @@ def import_dataset(body, token):
     return {"dataset": dataset_id, "fingerprint": fingerprint}
 
 
+def briefing_arguments(result):
+    try:
+        choice = result["choices"][0]
+        reply = choice["message"]
+        finish = choice["finish_reason"]
+        if finish not in ("stop", "tool_calls"):
+            raise InferenceError("The model did not finish the briefing. The template is available.")
+        calls = reply.get("tool_calls")
+        if calls:
+            if (len(calls) != 1 or calls[0]["type"] != "function"
+                    or calls[0]["function"]["name"] != "submit_briefing"):
+                raise InferenceError("Unexpected briefing tool call. The template is available.")
+            raw = calls[0]["function"]["arguments"]
+        elif finish == "stop":
+            raw = reply["content"]
+        else:
+            raise InferenceError("The model supplied no briefing arguments. The template is available.")
+    except (AttributeError, IndexError, KeyError, TypeError):
+        raise InferenceError("AI Gateway returned an unexpected completion. The template is available.") from None
+    if not isinstance(raw, str) or not raw.strip():
+        raise InferenceError("The model returned an empty briefing. The template is available.")
+    # Some text completions wrap the complete JSON object in a Markdown code block.
+    fenced = re.fullmatch(r"```(?:json)?\s*(\{.*\})\s*```", raw.strip(), re.DOTALL | re.IGNORECASE)
+    try:
+        return json.loads(fenced.group(1) if fenced else raw, object_pairs_hook=unique_fields)
+    except ValueError:
+        raise InferenceError("The model returned malformed briefing JSON. The template is available.") from None
+
+
 def gateway(model, prompt, data, schema, validate, *, num_gpu=None, credential):
+    # Llama 3.3 70B on the Gateway supports tools but does not advertise JSON mode.
+    tool = {"name": "submit_briefing", "description": "Submit the evidence-grounded case selection.",
+            "parameters": schema}
     message = {"model": model, "temperature": 0, "max_tokens": 256,
-               "response_format": {"type": "json_object"},
-               "messages": [{"role": "system", "content": prompt},
-                            {"role": "user", "content": json.dumps({"input": data, "output_schema": schema})}]}
+               "tools": [{"type": "function", "function": tool}],
+               "messages": [{"role": "system", "content": prompt + " Submit it as arguments to submit_briefing."},
+                            {"role": "user", "content": json.dumps({"input": data})}]}
     req = Request("https://ai-gateway.vercel.sh/v1/chat/completions",
                   data=json.dumps(message).encode(),
                   headers={"Authorization": "Bearer " + credential, "Content-Type": "application/json"})
@@ -96,17 +128,16 @@ def gateway(model, prompt, data, schema, validate, *, num_gpu=None, credential):
     try:
         with urlopen(req, timeout=40) as response:
             result = json.load(response)
-        choice = result["choices"][0]
-        if choice["finish_reason"] != "stop":
-            raise InferenceError("Incomplete cloud briefing. The template is available.")
-        review = validate(json.loads(choice["message"]["content"], object_pairs_hook=unique_fields))
     except HTTPError as exc:
         exc.close()
         if exc.code in (402, 429):
             raise Problem(429, "Cloud AI quota or rate limit reached. The template is available.") from None
-        raise Problem(503, "Cloud AI is unavailable. The template is available.") from None
-    except (URLError, OSError, ValueError, KeyError, IndexError, TypeError):
-        raise Problem(503, "Cloud AI returned an unavailable or invalid briefing.") from None
+        raise Problem(503, f"AI Gateway returned HTTP {exc.code}. The template is available.") from None
+    except (URLError, OSError):
+        raise Problem(503, "Could not reach AI Gateway or the connection timed out. The template is available.") from None
+    except ValueError:
+        raise Problem(503, "AI Gateway returned a non-JSON response. The template is available.") from None
+    review = validate(briefing_arguments(result))
     return {"source": "vercel-ai-gateway", "model": model, "review": review,
             "metrics": {"wall_seconds": round(time.monotonic() - started, 3)}}
 
