@@ -188,30 +188,75 @@ function reviewSection(title) {
   sec.append(el("h4", "", title));
   return sec;
 }
+// Compare the fields the analyst can read or open, in their displayed order.
+const briefingSections = [
+  ["facts", "Observed facts", ["text", "signal", "event_ids"]],
+  ["hypotheses", "Working hypotheses", ["technique_id", "name", "reason", "alternative", "trigger_id"]],
+  ["missing_information", "Missing information", ["text", "trigger_id"]],
+  ["recommended_checks", "Recommended check", ["text", "trigger_id"]]
+];
+
+function changedBriefingSections(before, after) {
+  return briefingSections
+    .filter(([key, , fields]) => JSON.stringify(before[key], fields) !== JSON.stringify(after[key], fields))
+    .map(([, title]) => title);
+}
+
 async function askLlama() {
   const key = state.current;
   if (state.pending.has(key)) return;
-  state.pending.add(key); state.errors.delete(key); renderReview();
+  const previous = state.reviews.get(key);
+  const displayed = previous || state.baseline;
+  state.pending.add(key);
+  state.errors.delete(key);
+  announce("Llama is reviewing this case.");
+  renderReview();
   try {
     const result = await api("/api/cases/" + encodeURIComponent(key) + "/briefing", {method: "POST", headers: {"X-EvidenceSOC": "review"}});
-    state.reviews.set(key, result);
-  } catch (error) { state.errors.set(key, error.message); }
-  finally {
+    if (result.review?.case_id !== key || !briefingSections.every(([section]) => Array.isArray(result.review[section]))) {
+      throw new Error("The server returned an incomplete briefing for this case.");
+    }
+    const run = (previous?.run ?? 0) + 1;
+    const changed = changedBriefingSections(displayed.review, result.review);
+    const comparison = changed.length
+      ? "Changes in " + changed.join(", ") + "."
+      : previous ? "The briefing matches the previous analysis." : "The briefing matches the template.";
+    state.reviews.set(key, {...result, run, status: "Analysis " + run + " complete. " + comparison});
+  } catch (error) {
+    state.errors.set(key, error.message);
+  } finally {
     state.pending.delete(key);
-    if (state.current === key && state.view === "brief" && state.detail) renderReview();
+    if (state.current === key && state.view === "brief" && state.detail) {
+      renderReview();
+      if (!state.errors.has(key)) announce(state.reviews.get(key).status);
+    }
   }
 }
 function renderReview() {
   const key = state.current, live = state.reviews.get(key);
+  const pending = state.pending.has(key);
   const chosen = live || state.baseline, r = chosen.review;
   const wrap = el("div", "review"), head = el("div", "review-head"), controls = el("div", "review-controls");
-  const ask = button(state.pending.has(key) ? "Llama is reviewing…" : live ? "Regenerate briefing" : state.cloud ? "Ask cloud Llama" : "Ask local Llama", "action", askLlama);
-  ask.disabled = state.pending.has(key);
-  if (live) controls.append(button("Use template", "secondary", () => { state.reviews.delete(key); state.errors.delete(key); renderReview(); }));
+  const ask = button(pending ? "Llama is reviewing…" : live ? "Regenerate briefing" : state.cloud ? "Ask cloud Llama" : "Ask local Llama", "action", askLlama);
+  ask.disabled = pending;
+  if (live) {
+    const template = button("Use template", "secondary", () => {
+      state.reviews.delete(key); state.errors.delete(key); renderReview();
+    });
+    template.disabled = pending;
+    controls.append(template);
+  }
   controls.append(ask); head.append(el("h3", "section-heading", "Analyst briefing"), controls); wrap.append(head);
   const source = live ? (live.source === "vercel-ai-gateway" ? "Vercel AI Gateway" : "Local Ollama") + " · " + live.model + " · " + live.metrics.wall_seconds + " s" : "Source · deterministic template";
   wrap.append(el("p", "small", source));
-  if (state.errors.has(key)) {const error = el("p", "error", "Llama unavailable. " + state.errors.get(key));error.setAttribute("role","alert");wrap.append(error);}
+  if (state.errors.has(key)) {
+    const fallback = live ? "Showing the previous briefing." : "Showing the template.";
+    const error = el("p", "error", "Analysis failed. " + fallback + " " + state.errors.get(key));
+    error.setAttribute("role", "alert");
+    wrap.append(error);
+  } else if (live && !pending) {
+    wrap.append(el("p", "note", live.status));
+  }
   const facts = reviewSection("Observed facts");
   for (const fact of r.facts) {
     facts.append(el("p", "", fact.text));
