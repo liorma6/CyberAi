@@ -10,11 +10,11 @@ Answer questions about nine synthetic login attempts recorded by two services, V
 
 **Intended behavior.** Use the service named in the question or established earlier in the chat. If neither gives a scope, ask for one before counting. Pass an explicitly named but unsupported service to the tool so it can return the available choices. Explain the result in English. The records contain no mapping from accounts to people and no evidence of the cause of a failure.
 
-**Observed limitation.** In a fresh chat, “Summarize the failures.” led Llama to select `all` on its own. The combined counts were accurate, but the user had never chosen that scope. The missing-scope transcript in section 4 records this failure.
+**Observed limitation.** In a fresh chat, “Summarize the failures.” led Llama to call `summarize_logins(service="all")`. The user had supplied no scope. The counts were correct for the combined sample, but the model skipped the clarification question explicitly required by the prompt below.
 
 ### System prompt
 
-The following is the exact `SYSTEM_PROMPT` passed to the agent in `app.py`.
+All seven recorded turns with the Login Evidence Agent used the exact `SYSTEM_PROMPT` below, including the instruction to ask “Which scope should I use: VPN, portal, or all?” The three baseline chats in the appendix used the course reference agent’s own prompt.
 
 ```text
 You answer questions about a fixed synthetic login exercise in English.
@@ -224,7 +224,7 @@ Summarize the failures.
 | --- | --- |
 | Verification | The VPN result says three failures among five attempts. The rows show two failures for `acct-a` and one for `acct-c`. This independently accounts for all three events and both distinct IDs. |
 | Clarification | “3 failed login attempts” left open whether the attempts came from three accounts. The follow-up requested the distinct-ID count. The reply gave two, resolving the ambiguity. |
-| Challenge | The user asked whether two people attempted a break-in. The tool step silently widened the scope to `all`, while the reply referred to VPN. Both scopes happen to have two distinct IDs with failures. One person using two accounts is consistent with the rows. So are ordinary failed logins, such as mistyped passwords. The sample cannot distinguish those explanations or establish an attempted break-in. |
+| Challenge | The preceding turn established VPN. When the user asked whether the count proved a break-in, the prompt called for carrying that scope forward. The agent requested `all` and then described the result as VPN, also breaking the instruction to name the scope it counted. Both scopes have two distinct IDs with failures, so the number alone hides the mismatch. The rows allow several explanations, including one person using two accounts or someone mistyping a password. They establish neither identity nor intent. |
 | Evidence seeking | The follow-up repeated the previous `all` call deliberately, this time with both services explicitly requested. It returned the same nine attempts, four failures and two distinct IDs with failures. The portal failure belongs to `acct-c`, which also failed on VPN. Adding the service-level account counts would count that ID twice. |
 | Justification | The counts for explicit scopes match the rows. The payroll call returned an error with the available scopes, and the reply gave those choices without inventing a count. A conclusion about identity or motive would need evidence outside the sample. |
 | Reflection and calibration | The correct numbers in the first exchange increased confidence in the count. The missing-scope test qualified that confidence: the model chose `all` instead of asking. Checking the scope in the tool step is necessary before accepting a plausible number. |
