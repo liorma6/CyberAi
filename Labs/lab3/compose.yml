@@ -1,0 +1,15 @@
+services:
+  chainlit:
+    build: .
+    image: cybersec-agent-chainlit-lab3
+    working_dir: /chainlit-runtime
+    volumes:
+      - .:/app:ro
+      - ./chainlit.md:/chainlit-runtime/chainlit.md:ro
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    environment:
+      API_BASE_URL: "${API_BASE_URL:-http://host.docker.internal:11434/v1}"
+      MODEL: "${MODEL:-llama3.1:8b-instruct-q4_K_M}"
+      API_KEY: "${API_KEY:-ollama}"
+    command: ["chainlit", "run", "/app/app/agent/app.py", "--host", "0.0.0.0", "--port", "8000", "--headless"]
