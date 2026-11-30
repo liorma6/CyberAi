@@ -1,12 +1,49 @@
-# 1. Agent Name
+# Login Evidence Agent
 
-**Login Evidence Agent**
+## 1. Agent Name
+
+Login Evidence Agent appears in Chainlit as `login_evidence_agent`. [Python implementation](app.py)
 
 ## 2. Agent Purpose
 
 Answer questions about nine synthetic login attempts recorded by two services, VPN and portal. Each row identifies a service, an account ID and an outcome. A user can request a count for one service or for the combined sample.
 
-The agent should identify the requested scope, use Python to count attempts, and explain the result in English. It should ask for a scope when the request is ambiguous and report the available choices when a service is unknown. The records contain no mapping from accounts to people and no evidence of the cause of a failure.
+**Intended behavior.** Use the service named in the question or established earlier in the chat. If neither gives a scope, ask for one before counting. Pass an explicitly named but unsupported service to the tool so it can return the available choices. Explain the result in English. The records contain no mapping from accounts to people and no evidence of the cause of a failure.
+
+**Observed limitation.** In a fresh chat, “Summarize the failures.” led Llama to select `all` on its own. The combined counts were accurate, but the user had never chosen that scope. The missing-scope transcript in section 4 records this failure.
+
+### System prompt
+
+The following is the exact `SYSTEM_PROMPT` passed to the agent in `app.py`.
+
+```text
+You answer questions about a fixed synthetic login exercise in English.
+Before a count, identify a scope in the question or the preceding exchange.
+If none was given, ask "Which scope should I use: VPN, portal, or all?" and wait.
+For a named scope, call summarize_logins with that name, including unsupported
+names. Use 'all' when the user explicitly requests both services or the whole
+sample. Use the tool again when the user requests fresh evidence.
+After a tool result, give a short plain-English answer. Name the scope and use
+only the returned counts. Failed attempts count rows. Distinct accounts with
+failures count each account once within the selected scope. On an error, give
+the supported choices. There is no evidence about people, causes or compromise.
+```
+
+### Synthetic login records
+
+These are the nine rows of `LOGINS` in source order. Each row is one attempt, including repeated attempts by the same account.
+
+| Service | Account | Outcome |
+| --- | --- | --- |
+| vpn | acct-a | failure |
+| vpn | acct-a | failure |
+| vpn | acct-b | success |
+| vpn | acct-c | failure |
+| vpn | acct-a | success |
+| portal | acct-d | success |
+| portal | acct-c | failure |
+| portal | acct-d | success |
+| portal | acct-e | success |
 
 ## 3. Agent Tools
 
@@ -24,7 +61,9 @@ For an unknown or blank name the tool returns `ok: false`, `error: "unknown_serv
 
 ## 4. Example Interaction
 
-Recorded on 30 November 2026 in the course's Docker environment with AG2 0.11.5, Chainlit 2.11.0 and the local Ollama model `llama3.1:8b-instruct-q4_K_M`. Each entry pairs the visible final answer with the function name, arguments and output from its expanded Chainlit step. Tool values are formatted as JSON for readability. The four turns in the first conversation share one chat. Each independent check and each reference question starts a fresh chat.
+The conversations were recorded on 30 November 2026 using Docker, AG2 0.11.5 and Chainlit 2.11.0. The course configuration defaults to Groq. For this run, `API_BASE_URL` pointed to the host’s Ollama endpoint at `http://host.docker.internal:11434/v1`, and `MODEL` was `llama3.1:8b-instruct-q4_K_M`. [Compose configuration](../../compose.yml)
+
+Each entry pairs the visible final answer with the name, arguments and output from its expanded Chainlit tool step. Outputs are formatted as JSON. The first four turns belong to one chat. Each independent check and each reference-agent baseline started in a fresh chat.
 
 ### Student agent · one conversation
 
@@ -185,12 +224,17 @@ Summarize the failures.
 | --- | --- |
 | Verification | The VPN result says three failures among five attempts. The rows show two failures for `acct-a` and one for `acct-c`. This independently accounts for all three events and both distinct IDs. |
 | Clarification | “3 failed login attempts” left open whether the attempts came from three accounts. The follow-up requested the distinct-ID count. The reply gave two, resolving the ambiguity. |
-| Challenge | Asked whether two people attempted a break-in, the agent correctly said the records cannot establish that. Its tool step silently widened the scope to `all`, while its reply referred to VPN. Both scopes happen to have two distinct IDs with failures. Its suggestion about one person using two accounts remains speculation. |
-| Evidence seeking | An explicit request to check both services returned nine attempts, four failures and two distinct IDs with failures. The extra failure came from the portal. Its ID, `acct-c`, had already failed on VPN. Summing service-level account counts would double-count that ID. |
+| Challenge | The user asked whether two people attempted a break-in. The tool step silently widened the scope to `all`, while the reply referred to VPN. Both scopes happen to have two distinct IDs with failures. One person using two accounts is consistent with the rows. So are ordinary failed logins, such as mistyped passwords. The sample cannot distinguish those explanations or establish an attempted break-in. |
+| Evidence seeking | The follow-up repeated the previous `all` call deliberately, this time with both services explicitly requested. It returned the same nine attempts, four failures and two distinct IDs with failures. The portal failure belongs to `acct-c`, which also failed on VPN. Adding the service-level account counts would count that ID twice. |
 | Justification | The counts for explicit scopes match the rows. The payroll call returned an error with the available scopes, and the reply gave those choices without inventing a count. A conclusion about identity or motive would need evidence outside the sample. |
 | Reflection and calibration | The correct numbers in the first exchange increased confidence in the count. The missing-scope test qualified that confidence: the model chose `all` instead of asking. Checking the scope in the tool step is necessary before accepting a plausible number. |
 
-### Reference agent · three independent baseline chats
+### Appendix · course reference agent
+
+These three independent checks used the course’s original dataset agent.
+
+<details>
+<summary>Show the three baseline prompts, tool results and replies</summary>
 
 #### Dataset inventory
 
@@ -296,11 +340,13 @@ Show the full content of the customers dataset.
 **Agent**
 
 > Here is the full content of the 'customers' dataset:
-
-```text
-id  name  country
-1   Alice US
-2   Bob  UK
-```
+>
+> ```text
+> id  name  country
+> 1   Alice US
+> 2   Bob  UK
+> ```
 
 Check: both customer IDs, names and countries match the two rows returned by the tool.
+
+</details>
