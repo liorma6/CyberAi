@@ -1,6 +1,6 @@
 # Lab 3 · LLM agents and tool usage
 
-The [Lab 3 submission](app/agent/lab3.md) contains the specification, tool contract, recorded conversations and reflection. The implementation is in [app.py](app/agent/app.py).
+The [Lab 3 submission](app/agent/README.md) contains the specification, tool contract, recorded conversations and reflection. The implementation is in [app.py](app/agent/app.py).
 
 ## Run the lab
 
