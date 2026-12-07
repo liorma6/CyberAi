@@ -316,10 +316,199 @@ function recommendationForm(container, check, source) {
     (note().recommendationReviews ??= []).push({source, text:check.text, trigger:check.trigger_id,
       response:select.value, reason:reason.value.trim(), evidence:evidenceIds, date:new Date().toISOString()});
     const saved = persist();
-    renderReview(); announce(saved ? "Recommendation response recorded." : "Response recorded for this session.");
+    showView(state.view); announce(saved ? "Recommendation response recorded." : "Response recorded for this session.");
   });
   if (!note().filed) container.append(form);
   else container.append(el("p","small","Reopen the filed assessment to record a response."));
+}
+
+const archivedChecks = {
+  "case-e-79fb464e10cff03f69f0517b": [
+    {
+      "trigger_id": "e-79fb464e10cff03f69f0517b",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-3ee373b4e88859ddc5dd5f8b": [
+    {
+      "trigger_id": "e-3ee373b4e88859ddc5dd5f8b",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-b21352aeaeeaa345cb9bb441": [
+    {
+      "trigger_id": "e-b21352aeaeeaa345cb9bb441",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-dc14124d7fb7b91dd65d7815": [
+    {
+      "trigger_id": "e-dc14124d7fb7b91dd65d7815",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-61b0d81fb60c498a61d9e4fe": [
+    {
+      "trigger_id": "e-61b0d81fb60c498a61d9e4fe",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-51d9170e7544d3e64f6f727a": [
+    {
+      "trigger_id": "e-9fdcf6ea0ac4a07c32742991",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-bc6037889442ae6b5b330f17": [
+    {
+      "trigger_id": "e-bc6037889442ae6b5b330f17",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-59dd9452694e69c370709b65": [
+    {
+      "trigger_id": "e-59dd9452694e69c370709b65",
+      "check": "gateway",
+      "text": "Check whether these accounts used an approved shared gateway."
+    }
+  ],
+  "case-e-82e301f023aa2c568f01af8f": [
+    {
+      "trigger_id": "e-82e301f023aa2c568f01af8f",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-28f8344e21e5eed2a2ee459d": [
+    {
+      "trigger_id": "e-28f8344e21e5eed2a2ee459d",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-17f4f88cddfe9121c37b2471": [
+    {
+      "trigger_id": "e-17f4f88cddfe9121c37b2471",
+      "check": "travel",
+      "text": "Compare the sign-in with approved travel and device enrollment."
+    }
+  ],
+  "case-e-47a99b306b57abeceacf6180": [
+    {
+      "trigger_id": "e-47a99b306b57abeceacf6180",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-53c00a596c0703795907f268": [
+    {
+      "trigger_id": "e-53c00a596c0703795907f268",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-459dcfb50fba42444827075f": [
+    {
+      "trigger_id": "e-459dcfb50fba42444827075f",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-35f856e89acf760b68778ecb": [
+    {
+      "trigger_id": "e-35f856e89acf760b68778ecb",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-27c1445c4d8ce2794d80c50f": [
+    {
+      "trigger_id": "e-27c1445c4d8ce2794d80c50f",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-3ef2c525bad79fa1529954a6": [
+    {
+      "trigger_id": "e-b7dfc38cf36397c02b220ef0",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-0b563fd85d6f7fb7187cc428": [
+    {
+      "trigger_id": "e-0b563fd85d6f7fb7187cc428",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-51e6361009f7689877ab5595": [
+    {
+      "trigger_id": "e-225d3bc8a2e3bca4d4b07d7e",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-c1e08486a39069f493bb52ab": [
+    {
+      "trigger_id": "e-c1e08486a39069f493bb52ab",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ]
+};
+const reviewerNotes = [
+  {
+    "assignment": "R1 · F02 · side B",
+    "id": "case-e-27c1445c4d8ce2794d80c50f",
+    "quote": "its unnecessary duplicate",
+    "note": "The reviewer flagged repeated hypothesis and missing-information text. Read the repeated statements once when weighing the evidence."
+  },
+  {
+    "assignment": "R1 · F20 · side B",
+    "id": "case-e-51e6361009f7689877ab5595",
+    "quote": "mixing the current event (4 prior failures, score 0.654142) with an earlier event in the chain (3 prior failures, score 0.625666)",
+    "note": "Match each score to its own login event before interpreting it."
+  },
+  {
+    "assignment": "R2 · F09 · side A",
+    "id": "case-e-bc6037889442ae6b5b330f17",
+    "quote": "fix Follow-up: Check whether these accounts used an approved shared gateway.",
+    "note": "The reviewer proposed a gateway check alongside the recommended identity-provider check."
+  }
+];
+
+function assessmentRecommendations(container) {
+  const section = reviewSection("Review the recommendation");
+  const live = state.reviews.get(state.current);
+  const originalDataset = state.storage === "evidencesoc:desk:v1:c86e12989abd40d66c2ba17686a046215672887388c223af23d55c7fde15f9df:";
+  const archive = originalDataset && archivedChecks[state.current];
+  const source = live ? (live.source === "vercel-ai-gateway" ? "Vercel AI Gateway" : "Local Ollama") + " · " + live.model
+    : archive ? "Archived local Llama 3.1 8B · seed 42" : "Deterministic template";
+  section.append(el("p", "small", "Recommendation source · " + source));
+  const checks = live ? live.review.recommended_checks : archive || state.baseline.review.recommended_checks;
+  for (const check of checks) {
+    section.append(el("p", "", check.text), reference(check.trigger_id));
+    recommendationForm(section, check, source);
+  }
+  container.append(section);
+}
+
+function showReviewerNotes(container) {
+  const section = reviewSection("What the reviewers flagged");
+  section.append(el("p", "small", "Study 61df75cbb7a786f1 · Two reviewers each compared 20 cases. These excerpts come from their submitted forms. The study key identifies each selected output as local Llama."));
+  for (const row of reviewerNotes) {
+    section.append(el("h4", "subhead", row.assignment), el("p", "small", row.id),
+      el("blockquote", "", row.quote), el("p", "", row.note));
+  }
+  container.append(section);
 }
 
 function recordedExamples(container) {
@@ -392,7 +581,7 @@ function renderReview() {
     }
     wrap.append(sec);
   }
-  recordedExamples(wrap); reviewHistory(wrap);
+  showReviewerNotes(wrap); recordedExamples(wrap); reviewHistory(wrap);
   $("panel").replaceChildren(wrap);
 }
 function renderAssessment() {
@@ -404,6 +593,7 @@ function renderAssessment() {
     const row = el("li"); row.append(reference(id)); pins.append(row);
   }
   wrap.append(draft.pins.length ? pins : el("p", "small", "Pin a record from the evidence trail to file this case."));
+  assessmentRecommendations(wrap);
   const form = el("form"), decision = el("select"), reason = el("textarea");
   decision.id = "decision"; decision.required = true;
   for (const text of ["Choose a disposition", ...decisions]) {
@@ -433,6 +623,7 @@ function renderAssessment() {
   if (draft.filed) save.addEventListener("click", () => settle(false));
   actions.append(save,status); form.append(dl,decision,rl,reason,actions); wrap.append(form);
   reviewHistory(wrap);
+  showReviewerNotes(wrap);
   if (draft.filed && !draft.recommendationReviews?.length) {
     const review = state.baseline.review;
     const debrief = reviewSection("Case debrief");
