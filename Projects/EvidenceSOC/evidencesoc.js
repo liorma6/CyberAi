@@ -51,6 +51,8 @@ function readNotes() {
       if (item && Array.isArray(item.pins)) {
         state.notes[id] = {pins: [...new Set(item.pins.filter(x => typeof x === "string"))],
           decision: decisions.includes(item.decision) ? item.decision : "",
+          recommendationReviews: Array.isArray(item.recommendationReviews) ? item.recommendationReviews.filter(r =>
+            r && responses.includes(r.response) && typeof r.text === "string" && Array.isArray(r.evidence)) : [],
           reason: typeof item.reason === "string" ? item.reason : "", filed: item.filed === true};
       }
     }
@@ -232,6 +234,116 @@ async function askLlama() {
     }
   }
 }
+const recordedStudy = [
+  {
+    "id": "case-e-51d9170e7544d3e64f6f727a",
+    "trigger": "e-9fdcf6ea0ac4a07c32742991",
+    "text": "Inspect the identity-provider sign-in and MFA records for the cited time.",
+    "fact": "The successful login followed 4 failures for this account and IP in the preceding five minutes.",
+    "covered": 3,
+    "available": 4,
+    "limitation": "The briefing describes the successful sign-in but leaves out the separate forest signal on the preceding failed attempt. Inspect both triggers and ask the owner to confirm the shift."
+  },
+  {
+    "id": "case-e-3ef2c525bad79fa1529954a6",
+    "trigger": "e-b7dfc38cf36397c02b220ef0",
+    "text": "Inspect the identity-provider sign-in and MFA records for the cited time.",
+    "fact": "The failed login followed 4 failures for this account and IP in the preceding five minutes.",
+    "covered": 3,
+    "available": 5,
+    "limitation": "The two scores refer to separate failed attempts. Checking the provider for one timestamp leaves the other attempt unresolved. Compare both source records before attributing them to one person."
+  },
+  {
+    "id": "case-e-51e6361009f7689877ab5595",
+    "trigger": "e-225d3bc8a2e3bca4d4b07d7e",
+    "text": "Inspect the identity-provider sign-in and MFA records for the cited time.",
+    "fact": "The failed login followed 4 failures for this account and IP in the preceding five minutes.",
+    "covered": 3,
+    "available": 9,
+    "limitation": "Three of nine available signals appear in the briefing. A provider check on the selected event leaves the other triggers unexamined. Review the full timeline before deciding case scope."
+  }
+];
+const responses = [
+  "Agree — approve the proposed check",
+  "Disagree — reject the proposed check",
+  "Challenge — request independent evidence",
+  "Defer — decide after a pending verification",
+  "Escalate — request a second analyst’s judgment"
+];
+
+function reviewHistory(container) {
+  const entries = note().recommendationReviews || [];
+  if (!entries.length) return;
+  const section = reviewSection("Analyst decisions on recommendations");
+  for (const entry of entries.slice().reverse()) {
+    const item = el("details");
+    item.append(el("summary", "", entry.response + " · " + entry.date),
+      el("p", "small", entry.source), el("p", "", entry.text), el("p", "", entry.reason));
+    for (const id of entry.evidence) if (Object.hasOwn(state.detail.sources, id)) item.append(reference(id));
+    section.append(item);
+  }
+  container.append(section);
+}
+
+function recommendationForm(container, check, source) {
+  const form = el("form", "assessment"), select = el("select"), reason = el("textarea");
+  select.required = true;
+  const placeholder = el("option", "", "Choose your response");
+  placeholder.value = ""; select.append(placeholder);
+  for (const choice of responses) select.append(el("option", "", choice));
+  reason.required = true;
+  const responseLabel = el("label", "", "Your response to this recommendation");
+  const reasonLabel = el("label", "", "Why? Identify supporting or conflicting evidence, or what is missing.");
+  responseLabel.append(select); reasonLabel.append(reason);
+  const evidence = el("fieldset");
+  evidence.append(el("legend", "", "Evidence you reviewed"));
+  const ids = [...new Set([check.trigger_id, ...note().pins])];
+  for (const id of ids) {
+    if (!Object.hasOwn(state.detail.sources, id)) continue;
+    const input = el("input"); input.type = "checkbox"; input.value = id;
+    const label = el("label"); label.append(input, document.createTextNode(" " + fileRef(id)));
+    evidence.append(label, reference(id));
+  }
+  const save = el("button", "action", "Record response"); save.type = "submit";
+  const status = el("p","small"); status.setAttribute("role","status");
+  form.append(responseLabel, reasonLabel, evidence, save, status);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const evidenceIds = Array.from(evidence.querySelectorAll("input:checked"), input => input.value);
+    if (!select.value || !reason.value.trim() || !evidenceIds.length) {
+      status.textContent = "Choose a response, explain it and select a reviewed record."; return;
+    }
+    (note().recommendationReviews ??= []).push({source, text:check.text, trigger:check.trigger_id,
+      response:select.value, reason:reason.value.trim(), evidence:evidenceIds, date:new Date().toISOString()});
+    const saved = persist();
+    renderReview(); announce(saved ? "Recommendation response recorded." : "Response recorded for this session.");
+  });
+  if (!note().filed) container.append(form);
+  else container.append(el("p","small","Reopen the filed assessment to record a response."));
+}
+
+function recordedExamples(container) {
+  const panel = el("details");
+  panel.append(el("summary", "", "Recorded Llama reviews · 3 cases with incomplete coverage"),
+    el("p","small","Local Llama 3.1 8B · seed 42 · archived outputs. Each next check below is quoted. The limitations are retrospective analysis."));
+  for (const sample of recordedStudy) {
+    const section = reviewSection("Recorded case · " + sample.id);
+    section.append(el("p","",sample.fact), el("p","","Llama recommended: " + sample.text),
+      el("p","small","Evidence coverage: " + sample.covered + " of " + sample.available + " available signals."),
+      el("p","","Review finding: " + sample.limitation));
+    if (state.storage === "evidencesoc:desk:v1:c86e12989abd40d66c2ba17686a046215672887388c223af23d55c7fde15f9df:" && state.byId.has(sample.id)) {
+      if (sample.id === state.current) {
+        section.append(reference(sample.trigger));
+        recommendationForm(section, {trigger_id:sample.trigger,text:sample.text}, "Archived local Llama 3.1 8B · seed 42");
+      } else section.append(button("Open this investigation", "secondary", () => {location.hash = sample.id;}));
+    }
+    panel.append(section);
+  }
+  const archive = el("a","","Download original measurements (briefings.json)");
+  archive.href = "https://github.com/liorma6/CyberAi/raw/0e955e4d5982f20be0143269d26abe00dbc738bd/Projects/EvidenceSOC/stage7-measurements.zip";
+  panel.append(archive); container.append(panel);
+}
+
 function renderReview() {
   const key = state.current, live = state.reviews.get(key);
   const pending = state.pending.has(key);
@@ -274,9 +386,13 @@ function renderReview() {
   wrap.append(hyp);
   for (const [title, items] of [["Missing information",r.missing_information],["Recommended check",r.recommended_checks]]) {
     const sec = reviewSection(title);
-    for (const item of items) sec.append(el("p", "", item.text), reference(item.trigger_id));
+    for (const item of items) {
+      sec.append(el("p", "", item.text), reference(item.trigger_id));
+      if (live && title === "Recommended check" && !pending) recommendationForm(sec, item, source);
+    }
     wrap.append(sec);
   }
+  recordedExamples(wrap); reviewHistory(wrap);
   $("panel").replaceChildren(wrap);
 }
 function renderAssessment() {
@@ -316,7 +432,8 @@ function renderAssessment() {
   form.addEventListener("submit", event => {event.preventDefault(); if (!save.disabled && !draft.filed) settle(true);});
   if (draft.filed) save.addEventListener("click", () => settle(false));
   actions.append(save,status); form.append(dl,decision,rl,reason,actions); wrap.append(form);
-  if (draft.filed) {
+  reviewHistory(wrap);
+  if (draft.filed && !draft.recommendationReviews?.length) {
     const review = state.baseline.review;
     const debrief = reviewSection("Case debrief");
     debrief.append(el("p", "small", "Template follow-up for the primary finding"),
