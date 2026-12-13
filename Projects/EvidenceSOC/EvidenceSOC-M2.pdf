@@ -1,0 +1,145 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [5 0 R 7 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 4666 >>
+stream
+0.04 0.38 0.35 rg 44 804 507 4 re f
+BT /B 17 Tf 0.08 0.19 0.24 rg 44 781 Td (EvidenceSOC) Tj ET
+BT /B 9 Tf 0.04 0.38 0.35 rg 332 782 Td (M2    /    ARCHITECTURE & DATA      13 DEC 2026) Tj ET
+BT /B 24 Tf 0.08 0.19 0.24 rg 44 738 Td (Investigating suspicious sign-ins) Tj ET
+0.04 0.38 0.35 rg 44 49 507 1 re f
+BT /R 10 Tf 0.08 0.19 0.24 rg 44 31 Td (Lior, Golan and Noa) Tj ET
+BT /B 10 Tf 0.04 0.38 0.35 rg 461 31 Td (M2      /      1 of 2) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 710 Td (We will build a workspace where SOC analysts can trace an alert to its source records, question a) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 695 Td (suggested explanation and document their own decision.) Tj ET
+BT /B 16 Tf 0.04 0.38 0.35 rg 44 658 Td (1   System architecture) Tj ET
+0.93 0.96 0.95 rg 44 599 507 44 re f
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 56 626 Td (Validate and order synthetic login events) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 56 610 Td (Check the input schema and derive features using only the history available at each event.) Tj ET
+0.04 0.38 0.35 rg 164.3 589 1.4 10 re f
+161 590 m 169 590 l 165 584 l f
+0.04 0.38 0.35 rg 423.3 589 1.4 10 re f
+420 590 m 428 590 l 424 584 l f
+0.93 0.96 0.95 rg 44 540 246 44 re f
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 56 567 Td (Detection rules) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 56 551 Td (Flag failure patterns and unusual sign-ins.) Tj ET
+0.93 0.96 0.95 rg 305 540 246 44 re f
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 317 567 Td (Isolation Forest) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 317 551 Td (Score each login against learned behavior.) Tj ET
+0.04 0.38 0.35 rg 164.3 530 1.4 10 re f
+161 531 m 169 531 l 165 525 l f
+0.04 0.38 0.35 rg 423.3 530 1.4 10 re f
+420 531 m 428 531 l 424 525 l f
+0.93 0.96 0.95 rg 44 481 507 44 re f
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 56 508 Td (Combine signals and group related events) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 56 492 Td (Retain both detection reasons, a timeline, source IDs and possible MITRE ATT&CK mappings.) Tj ET
+0.04 0.38 0.35 rg 296.3 471 1.4 10 re f
+293 472 m 301 472 l 297 466 l f
+0.93 0.96 0.95 rg 44 422 507 44 re f
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 56 449 Td (Prepare a briefing with Llama or a fixed template) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 56 433 Td (Present facts, hypotheses, alternative explanations, information gaps and a suggested check.) Tj ET
+0.04 0.38 0.35 rg 296.3 412 1.4 10 re f
+293 413 m 301 413 l 297 407 l f
+0.08 0.19 0.24 rg 44 363 507 44 re f
+BT /B 11.5 Tf 1 1 1 rg 56 390 Td (Analyst review and final decision) Tj ET
+BT /R 10 Tf 1 1 1 rg 56 374 Td (Inspect the evidence, record a response to the recommendation, then escalate, monitor or close.) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 340 Td (An event will enter the queue if any rule fires or its anomaly score reaches the calibrated threshold.) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 325 Td (If both detectors flag the same event, we will count it once and retain both reasons. Related events) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 310 Td (will be grouped into an investigation case.) Tj ET
+BT /B 16 Tf 0.04 0.38 0.35 rg 44 271 Td (2   Data sources and chronological split) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 248 Td (We will generate synthetic records for 48 accounts. Each record will include an event ID, UTC time,) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 233 Td (account, IP address, outcome, device and country. A local MITRE ATT&CK snapshot will supply) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 218 Td (technique descriptions. Each scenario will stay within a single period.) Tj ET
+0.93 0.96 0.95 rg 44 175 507 25 re f
+BT /B 10 Tf 0.04 0.38 0.35 rg 53 184 Td (Training  /  28 days) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 176 184 Td (Fit the forest on legitimate activity, including ordinary password mistakes.) Tj ET
+0.93 0.96 0.95 rg 44 148 507 25 re f
+BT /B 10 Tf 0.04 0.38 0.35 rg 53 157 Td (Calibration  /  14 days) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 176 157 Td (Choose a threshold that keeps model alerts within the rules-based alert count.) Tj ET
+0.93 0.96 0.95 rg 44 121 507 25 re f
+BT /B 10 Tf 0.04 0.38 0.35 rg 53 130 Td (Test  /  14 days) Tj ET
+BT /R 10 Tf 0.08 0.19 0.24 rg 176 130 Td (Freeze the model and threshold. Score new events in time order.) Tj ET
+BT /R 10.5 Tf 0.08 0.19 0.24 rg 44 99 Td (The six features will be login outcome, recent failures for the account and IP, distinct accounts with) Tj ET
+BT /R 10.5 Tf 0.08 0.19 0.24 rg 44 85 Td (failures on that IP, device novelty, country novelty and historical login frequency near the current hour.) Tj ET
+BT /R 10.5 Tf 0.08 0.19 0.24 rg 44 71 Td (Event IDs will link findings to evidence and will be excluded from the model inputs.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 4383 >>
+stream
+0.04 0.38 0.35 rg 44 804 507 4 re f
+BT /B 17 Tf 0.08 0.19 0.24 rg 44 781 Td (EvidenceSOC) Tj ET
+BT /B 9 Tf 0.04 0.38 0.35 rg 332 782 Td (M2    /    ARCHITECTURE & DATA      13 DEC 2026) Tj ET
+BT /B 24 Tf 0.08 0.19 0.24 rg 44 738 Td (Threat model and evaluation plan) Tj ET
+0.04 0.38 0.35 rg 44 49 507 1 re f
+BT /R 10 Tf 0.08 0.19 0.24 rg 44 31 Td (Lior, Golan and Noa) Tj ET
+BT /B 10 Tf 0.04 0.38 0.35 rg 461 31 Td (M2      /      2 of 2) Tj ET
+BT /B 16 Tf 0.04 0.38 0.35 rg 44 701 Td (3   Threat model) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 677 Td (An external actor may try to access one or more accounts or use valid credentials. The system will) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 662 Td (observe authentication logs. Establishing who controlled a session will require independent evidence.) Tj ET
+0.93 0.96 0.95 rg 44 581 507 61 re f
+BT /B 11 Tf 0.04 0.38 0.35 rg 55 625 Td (Password guessing  /  T1110) Tj ET
+BT /R 10.6 Tf 0.08 0.19 0.24 rg 55 608 Td (Repeated failures may precede a successful login. We will check whether the account owner) Tj ET
+BT /R 10.6 Tf 0.08 0.19 0.24 rg 55 594 Td (mistyped a password and compare the sequence with sign-in and multi-factor authentication logs.) Tj ET
+0.93 0.96 0.95 rg 44 515 507 61 re f
+BT /B 11 Tf 0.04 0.38 0.35 rg 55 559 Td (Failures across accounts) Tj ET
+BT /R 10.6 Tf 0.08 0.19 0.24 rg 55 542 Td (One IP address may generate failed logins for several accounts in a short window. We will check) Tj ET
+BT /R 10.6 Tf 0.08 0.19 0.24 rg 55 528 Td (whether an approved shared gateway could explain the apparent concentration.) Tj ET
+0.93 0.96 0.95 rg 44 449 507 61 re f
+BT /B 11 Tf 0.04 0.38 0.35 rg 55 493 Td (Unusual use of a valid account  /  T1078) Tj ET
+BT /R 10.6 Tf 0.08 0.19 0.24 rg 55 476 Td (A successful login may involve a new device and country or an unusual hour. The analyst will) Tj ET
+BT /R 10.6 Tf 0.08 0.19 0.24 rg 55 462 Td (check approved travel, device enrollment, time zone and shift records before drawing conclusions.) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 425 Td (Llama may omit an alternative explanation or attach a score to the wrong event. We will verify the) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 410 Td (cited IDs and check each claim against its source. If a response is invalid or unavailable, the analyst) Tj ET
+BT /R 11 Tf 0.08 0.19 0.24 rg 44 395 Td (will retain access to the evidence and a clearly labeled template.) Tj ET
+BT /B 16 Tf 0.04 0.38 0.35 rg 44 360 Td (4   Evaluation plan) Tj ET
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 44 332 Td (Data integrity and reproducibility) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 315 Td (We will keep ground-truth labels separate from detector inputs, use only past records for historical) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 300.5 Td (features and preserve the generator version, random seed and file hashes for repeatable runs.) Tj ET
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 44 272 Td (Detection quality and analyst workload) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 255 Td (We will compare rules, Isolation Forest and their union on the same test set. A scenario will count as) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 240.5 Td (detected if any of its events is flagged. We will report precision, recall, F1, false alarms and misses by) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 226 Td (scenario family. Separate event and case counts will measure the workload.) Tj ET
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 44 198 Td (Evidence quality and usefulness) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 181 Td (Two reviewers will independently compare an anonymized pair of template and Llama briefings for) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 166.5 Td (each of 20 cases in randomized order. They will rate usefulness and missing information, check each) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 152 Td (claim against its evidence and document incorrect, partial or unsupported advice with a proposed fix.) Tj ET
+BT /B 11.5 Tf 0.04 0.38 0.35 rg 44 124 Td (Human oversight  /  Meta-AI) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 107 Td (We will verify that analysts can agree, disagree, request independent evidence, defer a decision or) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 92.5 Td (seek a second opinion. The record will preserve the source, evidence and rationale separately from) Tj ET
+BT /R 10.8 Tf 0.08 0.19 0.24 rg 44 78 Td (the final case disposition.) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000400 00000 n 
+0000005117 00000 n 
+0000005251 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+9685
+%%EOF
