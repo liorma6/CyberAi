@@ -1,6 +1,8 @@
 # EvidenceSOC submission
 
-[Written report (4 pages)](EvidenceSOC-report.pdf) · [PowerPoint with presenter notes (7 slides)](EvidenceSOC-slides.pptx) · [Slides as PDF](EvidenceSOC-slides.pdf) · [Offline demonstration](EvidenceSOC-demo.html)
+[M5 integration](EvidenceSOC-M5.pdf) · [M6 evaluation](EvidenceSOC-M6.pdf) · [M7 release record](EvidenceSOC-M7.pdf) · [Rehearsal and release notes](../RELEASE.md)
+
+[Written report (5 pages)](EvidenceSOC-report.pdf) · [PowerPoint with presenter notes (7 slides)](EvidenceSOC-slides.pptx) · [Slides as PDF](EvidenceSOC-slides.pdf) · [Offline demonstration](EvidenceSOC-demo.html)
 
 Download the HTML and open it in a browser. It contains the original five login events of file 011, two event-specific detector scores, the retained template and Llama outputs, and the results of a fresh detector replay. It works offline using native expandable sections. For the full application, follow the [launch instructions](../README.md#open-evidencesoc).
 
