@@ -559,7 +559,21 @@ function renderReview() {
     wrap.append(el("p", "note", live.status));
   }
   const facts = reviewSection("Observed facts");
+  const available = new Set();
+  for (const f of state.detail.findings) {
+    available.add(f.trigger_id + "/forest");
+    for (const hit of f.rule_hits) available.add(f.trigger_id + "/" + hit.rule);
+  }
+  const shown = new Set(r.facts.map(f => f.trigger_id + "/" + f.signal).filter(k => available.has(k)));
+  const guidance = shown.size < available.size ? " Review the remaining observations in Evidence trail." : "";
+  facts.append(el("p", "note", "This briefing covers " + shown.size + " of " + available.size + " detector observations." + guidance));
   for (const fact of r.facts) {
+    const trigger = state.detail.sources[fact.trigger_id];
+    if (trigger) {
+      const line = el("div", "meta");
+      line.append(reference(fact.trigger_id), el("strong", "", time(trigger.raw.time) + " UTC · " + trigger.raw.outcome + " · " + fact.signal));
+      facts.append(line);
+    }
     facts.append(el("p", "", fact.text));
     const details = el("details"), refs = el("div", "ref-list");
     details.append(el("summary", "", fact.event_ids.length + " source records · " + fact.signal));
