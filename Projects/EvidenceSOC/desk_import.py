@@ -16,6 +16,26 @@ FILES = ("manifest.json", "events/train.jsonl", "events/calibration.jsonl", "eve
 LIMIT = 12 * 1024 * 1024
 
 
+def read_dataset(body):
+    """Read only the four verified inputs shared by local and hosted imports."""
+    if not 0 < len(body) <= LIMIT:
+        raise ValueError("Dataset exceeds the 12 MiB import limit.")
+    with ZipFile(BytesIO(body)) as archive:
+        files = archive.namelist()
+        if any(files.count(name) != 1 for name in FILES):
+            raise ValueError("Include manifest.json and the three events/ streams at the ZIP root.")
+        if sum(archive.getinfo(name).file_size for name in FILES) > LIMIT:
+            raise ValueError("Dataset exceeds the 12 MiB import limit.")
+        data = {name: archive.read(name) for name in FILES}
+    manifest = json.loads(data["manifest.json"])
+    if not isinstance(manifest, dict) or manifest.get("version") != 1 or type(manifest.get("seed")) is not int:
+        raise ValueError("Expected a version 1 dataset manifest and integer seed.")
+    for name in FILES[1:]:
+        if sha256(data[name]).hexdigest() != manifest["sha256"][name] or not data[name].strip():
+            raise ValueError(f"Missing events or checksum mismatch in {name}")
+    return data
+
+
 class Imports:
     def __init__(self, root, make_desk):
         self.root = Path(root)
@@ -29,19 +49,7 @@ class Imports:
         return self.make_desk(Casebook(self.root / digest))
 
     def save(self, body):
-        with ZipFile(BytesIO(body)) as archive:
-            files = archive.namelist()
-            if any(files.count(name) != 1 for name in FILES):
-                raise ValueError("Include manifest.json and the three events/ streams at the ZIP root.")
-            if sum(archive.getinfo(name).file_size for name in FILES) > LIMIT:
-                raise ValueError("Dataset exceeds the 12 MiB import limit.")
-            data = {name: archive.read(name) for name in FILES}
-        manifest = json.loads(data["manifest.json"])
-        if not isinstance(manifest, dict) or manifest.get("version") != 1 or type(manifest.get("seed")) is not int:
-            raise ValueError("Expected a version 1 dataset manifest and integer seed.")
-        for name in FILES[1:]:
-            if sha256(data[name]).hexdigest() != manifest["sha256"][name] or not data[name].strip():
-                raise ValueError(f"Missing events or checksum mismatch in {name}")
+        data = read_dataset(body)
         digest = sha256(data["manifest.json"]).hexdigest()
         self.root.mkdir(parents=True, exist_ok=True)
         with self.lock:

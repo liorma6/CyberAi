@@ -1,0 +1,72 @@
+Operator: Codex, acting on the team's request. Local scratch prefix replaced with <RUN_ROOT>.
+EvidenceSOC stage 7 | 20261128T165527169530Z | Windows-10-10.0.19045-SP0 | Python 3.14.0
+$ git rev-parse HEAD
+0883788445e01f4f16aa367d489f2a79889778bc
+$ git status --porcelain --untracked-files=no
+
+$ 'C:\Python314\python.exe' -m venv '<RUN_ROOT>\checkout\Projects\EvidenceSOC\runs\stage7-reproduction\venv'
+
+$ '<RUN_ROOT>\checkout\Projects\EvidenceSOC\runs\stage7-reproduction\venv\Scripts\python.exe' -m pip install -r requirements-ml.txt
+Looking in links: <RUN_ROOT>\wheels
+Processing <RUN_ROOT>\wheels\scikit_learn-1.8.0-cp314-cp314-win_amd64.whl (from -r requirements-ml.txt (line 2))
+Processing <RUN_ROOT>\wheels\numpy-2.4.4-cp314-cp314-win_amd64.whl (from -r requirements-ml.txt (line 3))
+Processing <RUN_ROOT>\wheels\scipy-1.17.1-cp314-cp314-win_amd64.whl (from -r requirements-ml.txt (line 4))
+Processing <RUN_ROOT>\wheels\joblib-1.5.3-py3-none-any.whl (from -r requirements-ml.txt (line 5))
+Processing <RUN_ROOT>\wheels\threadpoolctl-3.6.0-py3-none-any.whl (from -r requirements-ml.txt (line 6))
+Installing collected packages: threadpoolctl, numpy, joblib, scipy, scikit-learn
+
+Successfully installed joblib-1.5.3 numpy-2.4.4 scikit-learn-1.8.0 scipy-1.17.1 threadpoolctl-3.6.0
+$ '<RUN_ROOT>\checkout\Projects\EvidenceSOC\runs\stage7-reproduction\venv\Scripts\python.exe' -m unittest -v
+test_cli_keeps_entire_case_on_inference_failure (test_case_review.CaseReviewTests.test_cli_keeps_entire_case_on_inference_failure) ... ok
+test_every_baseline_is_grounded_and_runs_offline (test_case_review.CaseReviewTests.test_every_baseline_is_grounded_and_runs_offline) ... ok
+test_score_alone_cannot_create_an_attack_hypothesis (test_case_review.CaseReviewTests.test_score_alone_cannot_create_an_attack_hypothesis) ... ok
+test_selected_facts_link_to_the_correct_rule_evidence (test_case_review.CaseReviewTests.test_selected_facts_link_to_the_correct_rule_evidence) ... ok
+test_wrong_references_checks_and_extra_claims_are_rejected (test_case_review.CaseReviewTests.test_wrong_references_checks_and_extra_claims_are_rejected) ... ok
+test_all_findings_match_detectors_and_replay_from_raw_event_lines (test_casebook.CaseTests.test_all_findings_match_detectors_and_replay_from_raw_event_lines) ... ok
+test_conditional_mapping (test_casebook.CaseTests.test_conditional_mapping) ... ok
+test_grouping_requires_actor_pair_or_shared_direct_evidence (test_casebook.CaseTests.test_grouping_requires_actor_pair_or_shared_direct_evidence) ... ok
+test_refresh_uses_one_revision_and_preserves_last_complete_cache (test_casebook.CatalogTests.test_refresh_uses_one_revision_and_preserves_last_complete_cache) ... ok
+test_published_profile_matches_regeneration_and_tampering_is_detected (test_dataset.DatasetTests.test_published_profile_matches_regeneration_and_tampering_is_detected) ... ok
+test_same_seed_same_bytes_different_seed_changes_data (test_dataset.DatasetTests.test_same_seed_same_bytes_different_seed_changes_data) ... ok
+test_splits_are_chronological_and_every_event_has_one_truth_owner (test_dataset.DatasetTests.test_splits_are_chronological_and_every_event_has_one_truth_owner) ... ok
+test_synthetic_records_reach_the_existing_case_builder (test_dataset.DatasetTests.test_synthetic_records_reach_the_existing_case_builder) ... ok
+test_adapter_distinguishes_review_and_placement (test_evidencesoc.EvidenceTests.test_adapter_distinguishes_review_and_placement) ... ok
+test_burst_citation_requires_the_success_and_all_failures (test_evidencesoc.EvidenceTests.test_burst_citation_requires_the_success_and_all_failures) ... ok
+test_fixture_and_grounding (test_evidencesoc.EvidenceTests.test_fixture_and_grounding) ... ok
+test_records_are_sorted_and_duplicate_ids_rejected (test_evidencesoc.EvidenceTests.test_records_are_sorted_and_duplicate_ids_rejected) ... ok
+test_time_window_and_entity_isolation (test_evidencesoc.EvidenceTests.test_time_window_and_entity_isolation) ... ok
+test_model_failure_does_not_block_evidence_or_the_next_review (test_evidencesoc_web.DeskHttpTests.test_model_failure_does_not_block_evidence_or_the_next_review) ... 127.0.0.1 - - [28/Nov/2026 18:56:01] "POST /api/cases/case-A/briefing HTTP/1.1" 403 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "POST /api/cases/case-A/briefing HTTP/1.1" 403 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "POST /api/cases/case-A/briefing HTTP/1.1" 429 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "POST /api/cases/case-A/briefing HTTP/1.1" 503 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "POST /api/cases/case-A/briefing HTTP/1.1" 200 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /api/cases HTTP/1.1" 200 -
+ok
+test_queue_assets_and_offline_case (test_evidencesoc_web.DeskHttpTests.test_queue_assets_and_offline_case) ... 127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /api/cases HTTP/1.1" 200 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /evidencesoc.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /evidencesoc.css HTTP/1.1" 200 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /evidencesoc.webp HTTP/1.1" 200 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /api/cases/case-A HTTP/1.1" 200 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /api/cases/unknown HTTP/1.1" 404 -
+127.0.0.1 - - [28/Nov/2026 18:56:01] "GET /runs/dataset/truth/test.jsonl HTTP/1.1" 404 -
+ok
+test_blind_packets_and_scoring_require_two_complete_sheets (test_experiments.ExperimentTests.test_blind_packets_and_scoring_require_two_complete_sheets) ... ok
+test_clean_detector_reproduction (test_experiments.ExperimentTests.test_clean_detector_reproduction) ... ok
+test_only_verified_event_streams_survive_import_and_restart (test_experiments.ExperimentTests.test_only_verified_event_streams_survive_import_and_restart) ... ok
+test_portable_forms_preserve_the_blinded_study (test_experiments.ExperimentTests.test_portable_forms_preserve_the_blinded_study) ... ok
+test_equal_scores_share_one_decision (test_model.ForestTests.test_equal_scores_share_one_decision) ... ok
+test_only_prior_events_needed_to_freeze_and_score (test_model.ForestTests.test_only_prior_events_needed_to_freeze_and_score) ... ok
+test_report_matches_frozen_results (test_model.ForestTests.test_report_matches_frozen_results) ... ok
+test_canonical_report_without_test_files_or_training_labels (test_rules.RuleTests.test_canonical_report_without_test_files_or_training_labels) ... ok
+test_distinct_accounts_and_first_crossing (test_rules.RuleTests.test_distinct_accounts_and_first_crossing) ... ok
+test_hour_band_wraps_and_threshold_is_strict (test_rules.RuleTests.test_hour_band_wraps_and_threshold_is_strict) ... ok
+test_pair_threshold_expiry_and_evidence (test_rules.RuleTests.test_pair_threshold_expiry_and_evidence) ... ok
+test_prefix_only_and_observed_device_country_history (test_rules.RuleTests.test_prefix_only_and_observed_device_country_history) ... ok
+test_supporting_evidence_cannot_receive_detection_credit (test_rules.RuleTests.test_supporting_evidence_cannot_receive_detection_credit) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 16.270s
+
+OK
+PASS | Full suite including clean regeneration and detector comparisons for seeds 42, 43 and 44.

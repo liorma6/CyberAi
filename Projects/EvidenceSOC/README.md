@@ -1,12 +1,33 @@
 # EvidenceSOC
 
+[Final report](submission/EvidenceSOC-report.pdf) · [M6 evaluation](submission/EvidenceSOC-M6.pdf) · [M7 release record](submission/EvidenceSOC-M7.pdf) · [Slides](submission/EvidenceSOC-slides.pdf) · [Demo](submission/EvidenceSOC-demo.html) · [Release notes](RELEASE.md)
+
+## RC1 quick start
+
+Open the downloaded HTML demo offline or use the following commands in the extracted project root. Use Python 3.13 or 3.14 in a fresh virtual environment and Node 24 for the release checks. Dependency installation needs internet access. The checks run offline after installation.
+
+```sh
+python -m pip install -r requirements-ml.txt
+python check_release.py
+python -m generate_dataset --seed 42
+python -m evidencesoc_web
+```
+
+Expect 39 tests, three regenerated detector comparisons, two assessment replays and PASS release checks. Open http://127.0.0.1:8798/ and search FILE 011. The live model is optional. Do not upload personal or organizational logs. For the recorded evaluation only, run `python verify_evaluation.py`. The archived measurement ZIP and anonymized ratings ship with this package.
+
+The [public demo](https://evidencesoc.vercel.app/) is a separate deployment. The packaged version adds coverage and trigger labels. See the [verification log](submission/verification/release.log) for tested dependency versions.
+
 EvidenceSOC investigates suspicious authentication activity and records the event IDs behind each observation. The five-event demo yields two investigation cases. For the full dataset, the historical rule engine detects suspicious patterns and measures alert workload on a separate calibration period.
+
+The [final submission](submission/README.md) includes the written report, seven-slide presentation with notes, and an offline demonstration of file 011.
 
 See the [development history](HISTORY.md) for published commits and their CI results.
 
 The [stage 7 team guide](STAGE7-TEAM.md) contains the two blinded rating forms and the independent rerun instructions.
 
 ## Open EvidenceSOC
+
+The [Vercel Hobby deployment guide](cloud/DEPLOY.md) covers publishing the desk, running cloud Llama, and opening uploaded datasets while the team computers are off.
 
 From `Projects/EvidenceSOC`, use the Python environment containing [the detector dependencies](requirements-ml.txt). The first command generates or verifies the reproducible synthetic dataset.
 
@@ -19,7 +40,7 @@ Open [EvidenceSOC on this computer](http://127.0.0.1:8798/) or the [worked inves
 
 1. Search the queue by file number, account, IP, rule or ATT&CK ID. Select a timeline event to see its original JSON fields, source file and line.
 2. Open **Briefing** for the deterministic template or select **Ask local Llama** for a live Ollama review. Open a citation to inspect its source, including historical records outside the recent timeline.
-3. Pin a source record, choose a disposition and enter a reason under **Assessment**. Filing the assessment adds it to the filed queue and opens a debrief with the template's proposed verification step. Reopen a case to revise it.
+3. Pin a source record. In **Assessment**, check the recommendation source. Choose a response, explain it, check the evidence and select **Record response**. Separately choose a disposition and give your rationale. Select **File assessment**. Reopen a filed case to revise it.
 
 Drafts, pins and decisions persist in this browser for the same origin and dataset fingerprint. The queue contains synthetic evidence. Filing a disposition records the analyst's judgment. The [held-out experiments](MODEL-COMPARISON.md) evaluate detector accuracy separately.
 

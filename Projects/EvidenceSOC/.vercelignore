@@ -1,0 +1,8 @@
+/.venv/
+/.uv-cache/
+/runs/
+/public/
+/node_modules/
+**/__pycache__/
+/pyproject.toml
+/uv.lock

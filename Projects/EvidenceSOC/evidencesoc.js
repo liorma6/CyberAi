@@ -51,6 +51,8 @@ function readNotes() {
       if (item && Array.isArray(item.pins)) {
         state.notes[id] = {pins: [...new Set(item.pins.filter(x => typeof x === "string"))],
           decision: decisions.includes(item.decision) ? item.decision : "",
+          recommendationReviews: Array.isArray(item.recommendationReviews) ? item.recommendationReviews.filter(r =>
+            r && responses.includes(r.response) && typeof r.text === "string" && Array.isArray(r.evidence)) : [],
           reason: typeof item.reason === "string" ? item.reason : "", filed: item.filed === true};
       }
     }
@@ -188,32 +190,390 @@ function reviewSection(title) {
   sec.append(el("h4", "", title));
   return sec;
 }
+// Compare the fields the analyst can read or open, in their displayed order.
+const briefingSections = [
+  ["facts", "Observed facts", ["text", "signal", "event_ids"]],
+  ["hypotheses", "Working hypotheses", ["technique_id", "name", "reason", "alternative", "trigger_id"]],
+  ["missing_information", "Missing information", ["text", "trigger_id"]],
+  ["recommended_checks", "Recommended check", ["text", "trigger_id"]]
+];
+
+function changedBriefingSections(before, after) {
+  return briefingSections
+    .filter(([key, , fields]) => JSON.stringify(before[key], fields) !== JSON.stringify(after[key], fields))
+    .map(([, title]) => title);
+}
+
 async function askLlama() {
   const key = state.current;
   if (state.pending.has(key)) return;
-  state.pending.add(key); state.errors.delete(key); renderReview();
+  const previous = state.reviews.get(key);
+  const displayed = previous || state.baseline;
+  state.pending.add(key);
+  state.errors.delete(key);
+  announce("Llama is reviewing this case.");
+  renderReview();
   try {
     const result = await api("/api/cases/" + encodeURIComponent(key) + "/briefing", {method: "POST", headers: {"X-EvidenceSOC": "review"}});
-    state.reviews.set(key, result);
-  } catch (error) { state.errors.set(key, error.message); }
-  finally {
+    if (result.review?.case_id !== key || !briefingSections.every(([section]) => Array.isArray(result.review[section]))) {
+      throw new Error("The server returned an incomplete briefing for this case.");
+    }
+    const run = (previous?.run ?? 0) + 1;
+    const changed = changedBriefingSections(displayed.review, result.review);
+    const comparison = changed.length
+      ? "Changes in " + changed.join(", ") + "."
+      : previous ? "The briefing matches the previous analysis." : "The briefing matches the template.";
+    state.reviews.set(key, {...result, run, status: "Analysis " + run + " complete. " + comparison});
+  } catch (error) {
+    state.errors.set(key, error.message);
+  } finally {
     state.pending.delete(key);
-    if (state.current === key && state.view === "brief" && state.detail) renderReview();
+    if (state.current === key && state.view === "brief" && state.detail) {
+      renderReview();
+      if (!state.errors.has(key)) announce(state.reviews.get(key).status);
+    }
   }
 }
+const recordedStudy = [
+  {
+    "id": "case-e-51d9170e7544d3e64f6f727a",
+    "trigger": "e-9fdcf6ea0ac4a07c32742991",
+    "text": "Inspect the identity-provider sign-in and MFA records for the cited time.",
+    "fact": "The successful login followed 4 failures for this account and IP in the preceding five minutes.",
+    "covered": 3,
+    "available": 4,
+    "limitation": "The briefing describes the successful sign-in but leaves out the separate forest signal on the preceding failed attempt. Inspect both triggers and ask the owner to confirm the shift."
+  },
+  {
+    "id": "case-e-3ef2c525bad79fa1529954a6",
+    "trigger": "e-b7dfc38cf36397c02b220ef0",
+    "text": "Inspect the identity-provider sign-in and MFA records for the cited time.",
+    "fact": "The failed login followed 4 failures for this account and IP in the preceding five minutes.",
+    "covered": 3,
+    "available": 5,
+    "limitation": "The two scores refer to separate failed attempts. Checking the provider for one timestamp leaves the other attempt unresolved. Compare both source records before attributing them to one person."
+  },
+  {
+    "id": "case-e-51e6361009f7689877ab5595",
+    "trigger": "e-225d3bc8a2e3bca4d4b07d7e",
+    "text": "Inspect the identity-provider sign-in and MFA records for the cited time.",
+    "fact": "The failed login followed 4 failures for this account and IP in the preceding five minutes.",
+    "covered": 3,
+    "available": 9,
+    "limitation": "Three of nine available signals appear in the briefing. A provider check on the selected event leaves the other triggers unexamined. Review the full timeline before deciding case scope."
+  }
+];
+const responses = [
+  "Agree — approve the proposed check",
+  "Disagree — reject the proposed check",
+  "Challenge — request independent evidence",
+  "Defer — decide after a pending verification",
+  "Escalate — request a second analyst’s judgment"
+];
+
+function reviewHistory(container) {
+  const entries = note().recommendationReviews || [];
+  if (!entries.length) return;
+  const section = reviewSection("Analyst decisions on recommendations");
+  for (const entry of entries.slice().reverse()) {
+    const item = el("details");
+    item.append(el("summary", "", entry.response + " · " + entry.date),
+      el("p", "small", entry.source), el("p", "", entry.text), el("p", "", entry.reason));
+    for (const id of entry.evidence) if (Object.hasOwn(state.detail.sources, id)) item.append(reference(id));
+    section.append(item);
+  }
+  container.append(section);
+}
+
+function recommendationForm(container, check, source) {
+  const form = el("form", "assessment"), select = el("select"), reason = el("textarea");
+  select.required = true;
+  const placeholder = el("option", "", "Choose your response");
+  placeholder.value = ""; select.append(placeholder);
+  for (const choice of responses) select.append(el("option", "", choice));
+  reason.required = true;
+  const responseLabel = el("label", "", "Your response to this recommendation");
+  const reasonLabel = el("label", "", "Why? Identify supporting or conflicting evidence, or what is missing.");
+  responseLabel.append(select); reasonLabel.append(reason);
+  const evidence = el("fieldset");
+  evidence.append(el("legend", "", "Evidence you reviewed"));
+  const ids = [...new Set([check.trigger_id, ...note().pins])];
+  for (const id of ids) {
+    if (!Object.hasOwn(state.detail.sources, id)) continue;
+    const input = el("input"); input.type = "checkbox"; input.value = id;
+    const label = el("label"); label.append(input, document.createTextNode(" " + fileRef(id)));
+    evidence.append(label, reference(id));
+  }
+  const save = el("button", "action", "Record response"); save.type = "submit";
+  const status = el("p","small"); status.setAttribute("role","status");
+  form.append(responseLabel, reasonLabel, evidence, save, status);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const evidenceIds = Array.from(evidence.querySelectorAll("input:checked"), input => input.value);
+    if (!select.value || !reason.value.trim() || !evidenceIds.length) {
+      status.textContent = "Choose a response, explain it and select a reviewed record."; return;
+    }
+    (note().recommendationReviews ??= []).push({source, text:check.text, trigger:check.trigger_id,
+      response:select.value, reason:reason.value.trim(), evidence:evidenceIds, date:new Date().toISOString()});
+    const saved = persist();
+    showView(state.view); announce(saved ? "Recommendation response recorded." : "Response recorded for this session.");
+  });
+  if (!note().filed) container.append(form);
+  else container.append(el("p","small","Reopen the filed assessment to record a response."));
+}
+
+const archivedChecks = {
+  "case-e-79fb464e10cff03f69f0517b": [
+    {
+      "trigger_id": "e-79fb464e10cff03f69f0517b",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-3ee373b4e88859ddc5dd5f8b": [
+    {
+      "trigger_id": "e-3ee373b4e88859ddc5dd5f8b",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-b21352aeaeeaa345cb9bb441": [
+    {
+      "trigger_id": "e-b21352aeaeeaa345cb9bb441",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-dc14124d7fb7b91dd65d7815": [
+    {
+      "trigger_id": "e-dc14124d7fb7b91dd65d7815",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-61b0d81fb60c498a61d9e4fe": [
+    {
+      "trigger_id": "e-61b0d81fb60c498a61d9e4fe",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-51d9170e7544d3e64f6f727a": [
+    {
+      "trigger_id": "e-9fdcf6ea0ac4a07c32742991",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-bc6037889442ae6b5b330f17": [
+    {
+      "trigger_id": "e-bc6037889442ae6b5b330f17",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-59dd9452694e69c370709b65": [
+    {
+      "trigger_id": "e-59dd9452694e69c370709b65",
+      "check": "gateway",
+      "text": "Check whether these accounts used an approved shared gateway."
+    }
+  ],
+  "case-e-82e301f023aa2c568f01af8f": [
+    {
+      "trigger_id": "e-82e301f023aa2c568f01af8f",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-28f8344e21e5eed2a2ee459d": [
+    {
+      "trigger_id": "e-28f8344e21e5eed2a2ee459d",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-17f4f88cddfe9121c37b2471": [
+    {
+      "trigger_id": "e-17f4f88cddfe9121c37b2471",
+      "check": "travel",
+      "text": "Compare the sign-in with approved travel and device enrollment."
+    }
+  ],
+  "case-e-47a99b306b57abeceacf6180": [
+    {
+      "trigger_id": "e-47a99b306b57abeceacf6180",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-53c00a596c0703795907f268": [
+    {
+      "trigger_id": "e-53c00a596c0703795907f268",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-459dcfb50fba42444827075f": [
+    {
+      "trigger_id": "e-459dcfb50fba42444827075f",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-35f856e89acf760b68778ecb": [
+    {
+      "trigger_id": "e-35f856e89acf760b68778ecb",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-27c1445c4d8ce2794d80c50f": [
+    {
+      "trigger_id": "e-27c1445c4d8ce2794d80c50f",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-3ef2c525bad79fa1529954a6": [
+    {
+      "trigger_id": "e-b7dfc38cf36397c02b220ef0",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-0b563fd85d6f7fb7187cc428": [
+    {
+      "trigger_id": "e-0b563fd85d6f7fb7187cc428",
+      "check": "shift",
+      "text": "Compare the UTC time with the user's approved shift and time zone."
+    }
+  ],
+  "case-e-51e6361009f7689877ab5595": [
+    {
+      "trigger_id": "e-225d3bc8a2e3bca4d4b07d7e",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ],
+  "case-e-c1e08486a39069f493bb52ab": [
+    {
+      "trigger_id": "e-c1e08486a39069f493bb52ab",
+      "check": "provider",
+      "text": "Inspect the identity-provider sign-in and MFA records for the cited time."
+    }
+  ]
+};
+const reviewerNotes = [
+  {
+    "assignment": "R1 · F02 · side B",
+    "id": "case-e-27c1445c4d8ce2794d80c50f",
+    "quote": "its unnecessary duplicate",
+    "note": "The reviewer flagged repeated hypothesis and missing-information text. Read the repeated statements once when weighing the evidence."
+  },
+  {
+    "assignment": "R1 · F20 · side B",
+    "id": "case-e-51e6361009f7689877ab5595",
+    "quote": "mixing the current event (4 prior failures, score 0.654142) with an earlier event in the chain (3 prior failures, score 0.625666)",
+    "note": "Match each score to its own login event before interpreting it."
+  },
+  {
+    "assignment": "R2 · F09 · side A",
+    "id": "case-e-bc6037889442ae6b5b330f17",
+    "quote": "fix Follow-up: Check whether these accounts used an approved shared gateway.",
+    "note": "The reviewer proposed a gateway check alongside the recommended identity-provider check."
+  }
+];
+
+function assessmentRecommendations(container) {
+  const section = reviewSection("Review the recommendation");
+  const live = state.reviews.get(state.current);
+  const originalDataset = state.storage === "evidencesoc:desk:v1:c86e12989abd40d66c2ba17686a046215672887388c223af23d55c7fde15f9df:";
+  const archive = originalDataset && archivedChecks[state.current];
+  const source = live ? (live.source === "vercel-ai-gateway" ? "Vercel AI Gateway" : "Local Ollama") + " · " + live.model
+    : archive ? "Archived local Llama 3.1 8B · seed 42" : "Deterministic template";
+  section.append(el("p", "small", "Recommendation source · " + source));
+  const checks = live ? live.review.recommended_checks : archive || state.baseline.review.recommended_checks;
+  for (const check of checks) {
+    section.append(el("p", "", check.text), reference(check.trigger_id));
+    recommendationForm(section, check, source);
+  }
+  container.append(section);
+}
+
+function showReviewerNotes(container) {
+  const section = reviewSection("What the reviewers flagged");
+  section.append(el("p", "small", "Study 61df75cbb7a786f1 · Two reviewers each compared 20 cases. These excerpts come from their submitted forms. The study key identifies each selected output as local Llama."));
+  for (const row of reviewerNotes) {
+    section.append(el("h4", "subhead", row.assignment), el("p", "small", row.id),
+      el("blockquote", "", row.quote), el("p", "", row.note));
+  }
+  container.append(section);
+}
+
+function recordedExamples(container) {
+  const panel = el("details");
+  panel.append(el("summary", "", "Recorded Llama reviews · 3 cases with incomplete coverage"),
+    el("p","small","Local Llama 3.1 8B · seed 42 · archived outputs. Each next check below is quoted. The limitations are retrospective analysis."));
+  for (const sample of recordedStudy) {
+    const section = reviewSection("Recorded case · " + sample.id);
+    section.append(el("p","",sample.fact), el("p","","Llama recommended: " + sample.text),
+      el("p","small","Evidence coverage: " + sample.covered + " of " + sample.available + " available signals."),
+      el("p","","Review finding: " + sample.limitation));
+    if (state.storage === "evidencesoc:desk:v1:c86e12989abd40d66c2ba17686a046215672887388c223af23d55c7fde15f9df:" && state.byId.has(sample.id)) {
+      if (sample.id === state.current) {
+        section.append(reference(sample.trigger));
+        recommendationForm(section, {trigger_id:sample.trigger,text:sample.text}, "Archived local Llama 3.1 8B · seed 42");
+      } else section.append(button("Open this investigation", "secondary", () => {location.hash = sample.id;}));
+    }
+    panel.append(section);
+  }
+  const archive = el("a","","Download original measurements (briefings.json)");
+  archive.href = "https://github.com/liorma6/CyberAi/raw/0e955e4d5982f20be0143269d26abe00dbc738bd/Projects/EvidenceSOC/stage7-measurements.zip";
+  panel.append(archive); container.append(panel);
+}
+
 function renderReview() {
   const key = state.current, live = state.reviews.get(key);
+  const pending = state.pending.has(key);
   const chosen = live || state.baseline, r = chosen.review;
   const wrap = el("div", "review"), head = el("div", "review-head"), controls = el("div", "review-controls");
-  const ask = button(state.pending.has(key) ? "Llama is reviewing…" : live ? "Regenerate briefing" : "Ask local Llama", "action", askLlama);
-  ask.disabled = state.pending.has(key);
-  if (live) controls.append(button("Use template", "secondary", () => { state.reviews.delete(key); state.errors.delete(key); renderReview(); }));
+  const ask = button(pending ? "Llama is reviewing…" : live ? "Regenerate briefing" : state.cloud ? "Ask cloud Llama" : "Ask local Llama", "action", askLlama);
+  ask.disabled = pending;
+  if (live) {
+    const template = button("Use template", "secondary", () => {
+      state.reviews.delete(key); state.errors.delete(key); renderReview();
+    });
+    template.disabled = pending;
+    controls.append(template);
+  }
   controls.append(ask); head.append(el("h3", "section-heading", "Analyst briefing"), controls); wrap.append(head);
-  const source = live ? "Local Ollama · " + live.model + " · " + live.metrics.wall_seconds + " s" : "Source · deterministic template";
+  const source = live ? (live.source === "vercel-ai-gateway" ? "Vercel AI Gateway" : "Local Ollama") + " · " + live.model + " · " + live.metrics.wall_seconds + " s" : "Source · deterministic template";
   wrap.append(el("p", "small", source));
-  if (state.errors.has(key)) {const error = el("p", "error", "Llama unavailable. " + state.errors.get(key));error.setAttribute("role","alert");wrap.append(error);}
+  if (state.errors.has(key)) {
+    const fallback = live ? "Showing the previous briefing." : "Showing the template.";
+    const error = el("p", "error", "Analysis failed. " + fallback + " " + state.errors.get(key));
+    error.setAttribute("role", "alert");
+    wrap.append(error);
+  } else if (live && !pending) {
+    wrap.append(el("p", "note", live.status));
+  }
   const facts = reviewSection("Observed facts");
+  const available = new Set();
+  for (const f of state.detail.findings) {
+    available.add(f.trigger_id + "/forest");
+    for (const hit of f.rule_hits) available.add(f.trigger_id + "/" + hit.rule);
+  }
+  const shown = new Set(r.facts.map(f => f.trigger_id + "/" + f.signal).filter(k => available.has(k)));
+  const guidance = shown.size < available.size ? " Review the remaining observations in Evidence trail." : "";
+  facts.append(el("p", "note", "This briefing covers " + shown.size + " of " + available.size + " detector observations." + guidance));
   for (const fact of r.facts) {
+    const trigger = state.detail.sources[fact.trigger_id];
+    if (trigger) {
+      const line = el("div", "meta");
+      line.append(reference(fact.trigger_id), el("strong", "", time(trigger.raw.time) + " UTC · " + trigger.raw.outcome + " · " + fact.signal));
+      facts.append(line);
+    }
     facts.append(el("p", "", fact.text));
     const details = el("details"), refs = el("div", "ref-list");
     details.append(el("summary", "", fact.event_ids.length + " source records · " + fact.signal));
@@ -229,9 +589,13 @@ function renderReview() {
   wrap.append(hyp);
   for (const [title, items] of [["Missing information",r.missing_information],["Recommended check",r.recommended_checks]]) {
     const sec = reviewSection(title);
-    for (const item of items) sec.append(el("p", "", item.text), reference(item.trigger_id));
+    for (const item of items) {
+      sec.append(el("p", "", item.text), reference(item.trigger_id));
+      if (live && title === "Recommended check" && !pending) recommendationForm(sec, item, source);
+    }
     wrap.append(sec);
   }
+  showReviewerNotes(wrap); recordedExamples(wrap); reviewHistory(wrap);
   $("panel").replaceChildren(wrap);
 }
 function renderAssessment() {
@@ -243,6 +607,7 @@ function renderAssessment() {
     const row = el("li"); row.append(reference(id)); pins.append(row);
   }
   wrap.append(draft.pins.length ? pins : el("p", "small", "Pin a record from the evidence trail to file this case."));
+  assessmentRecommendations(wrap);
   const form = el("form"), decision = el("select"), reason = el("textarea");
   decision.id = "decision"; decision.required = true;
   for (const text of ["Choose a disposition", ...decisions]) {
@@ -271,7 +636,9 @@ function renderAssessment() {
   form.addEventListener("submit", event => {event.preventDefault(); if (!save.disabled && !draft.filed) settle(true);});
   if (draft.filed) save.addEventListener("click", () => settle(false));
   actions.append(save,status); form.append(dl,decision,rl,reason,actions); wrap.append(form);
-  if (draft.filed) {
+  reviewHistory(wrap);
+  showReviewerNotes(wrap);
+  if (draft.filed && !draft.recommendationReviews?.length) {
     const review = state.baseline.review;
     const debrief = reviewSection("Case debrief");
     debrief.append(el("p", "small", "Template follow-up for the primary finding"),
@@ -309,6 +676,7 @@ async function openCase() {
 async function init() {
   try {
     const data = await api("/api/cases");
+    state.cloud = data.runtime === "cloud";
     state.rows = data.cases; state.byId = new Map(data.cases.map(row => [row.case_id, row]));
     state.storage = "evidencesoc:desk:v1:" + data.provenance.manifest_sha256 + ":";
     readNotes();
@@ -340,7 +708,14 @@ $("dataset-zip").addEventListener("change", async event => {
   input.disabled = true;
   $("import-status").textContent = "Verifying event streams and building the casebook…";
   try {
-    const result = await api("/api/import", {method: "POST", headers: {"X-EvidenceSOC": "import"}, body: file});
+    if (file.size > 12 * 1024 * 1024) throw new Error("Choose a dataset ZIP of up to 12 MiB.");
+    let path = "/api/import", body = file;
+    if (state.cloud && file.size > 4 * 1024 * 1024) {
+      const {stageUpload} = await import("/cloud-upload.js");
+      body = await stageUpload(file);
+      path = "/api/import-staged";
+    }
+    const result = await api(path, {method: "POST", headers: {"X-EvidenceSOC": "import"}, body});
     const url = new URL("/", location.origin);
     url.searchParams.set("dataset", result.dataset);
     location.assign(url);

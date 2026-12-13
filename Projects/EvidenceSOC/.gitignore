@@ -2,3 +2,6 @@
 __pycache__/
 .uv-cache/
 runs/
+.vercel/
+node_modules/
+public/

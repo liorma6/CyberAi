@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvidenceSOC | Investigation 011</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101a1b;color:#ecf2ed;font:17px/1.48 'Segoe UI',Arial,sans-serif}main,header{max-width:960px;margin:auto;padding:32px clamp(18px,5vw,64px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #40514f}header b{font-size:21px}small,code,em,header span{font:13px/1.5 Consolas,monospace;color:#a9cdba}h1{font-size:clamp(34px,6vw,59px);line-height:1.08;max-width:760px;letter-spacing:-.04em;margin:14px 0}h2{font-size:25px;letter-spacing:-.025em;margin:30px 0 10px}h3{font-size:16px}p{max-width:740px}section{margin-bottom:30px}details{border-top:1px solid #40514f}summary{padding:14px 4px;cursor:pointer}summary:hover,summary:focus-visible{background:#203232}summary>*{margin-right:10px}summary strong{color:#eaf3ec}em{color:#f2ca83}details>div{padding:0 20px 10px}pre{overflow:auto;font:13px/1.55 Consolas,monospace;background:#172324;padding:15px;border-left:3px solid #a9cdba}li{padding-bottom:5px}footer{padding:22px 0;border-top:1px solid #40514f;color:#b8c7c2}.tag{color:#e8c790}a{color:#a9dec1}</style>
+<header><b>EvidenceSOC</b><span>OFFLINE CASE REPLAY</span></header><main><small>FILE 011 / 19 OCTOBER 2026</small><h1>Four failures and a successful sign-in</h1><p>Review the original records for <b>acct-025</b>. Is the successful session suspicious enough to investigate? This replay uses the saved seed-42 investigation and the measured briefings. It runs entirely in your browser.</p>
+<section><h2>1. Inspect the five records</h2><p>Expand the fourth and fifth rows. Each has a separate trigger and its own model score.</p><details><summary><small>LINE 92</small> <span>18:31:51 UTC</span> <strong>Failure</strong> <em>Supporting record</em></summary><div><code>events/test.jsonl · 92</code><pre>{
+  &quot;id&quot;: &quot;e-30e0ee795486334bd5694a38&quot;,
+  &quot;time&quot;: &quot;2026-10-19T18:31:51Z&quot;,
+  &quot;account&quot;: &quot;acct-025&quot;,
+  &quot;ip&quot;: &quot;203.0.113.14&quot;,
+  &quot;outcome&quot;: &quot;failure&quot;,
+  &quot;device&quot;: &quot;d-3f22faf823bed01d43cf2fde&quot;,
+  &quot;country&quot;: &quot;DE&quot;
+}</pre></div></details><details><summary><small>LINE 93</small> <span>18:32:12 UTC</span> <strong>Failure</strong> <em>Supporting record</em></summary><div><code>events/test.jsonl · 93</code><pre>{
+  &quot;id&quot;: &quot;e-1a600807a78f49f2a261d6dc&quot;,
+  &quot;time&quot;: &quot;2026-10-19T18:32:12Z&quot;,
+  &quot;account&quot;: &quot;acct-025&quot;,
+  &quot;ip&quot;: &quot;203.0.113.14&quot;,
+  &quot;outcome&quot;: &quot;failure&quot;,
+  &quot;device&quot;: &quot;d-3f22faf823bed01d43cf2fde&quot;,
+  &quot;country&quot;: &quot;DE&quot;
+}</pre></div></details><details><summary><small>LINE 94</small> <span>18:32:25 UTC</span> <strong>Failure</strong> <em>Supporting record</em></summary><div><code>events/test.jsonl · 94</code><pre>{
+  &quot;id&quot;: &quot;e-379d2349a54e507383da6bc6&quot;,
+  &quot;time&quot;: &quot;2026-10-19T18:32:25Z&quot;,
+  &quot;account&quot;: &quot;acct-025&quot;,
+  &quot;ip&quot;: &quot;203.0.113.14&quot;,
+  &quot;outcome&quot;: &quot;failure&quot;,
+  &quot;device&quot;: &quot;d-3f22faf823bed01d43cf2fde&quot;,
+  &quot;country&quot;: &quot;DE&quot;
+}</pre></div></details><details><summary><small>LINE 95</small> <span>18:32:45 UTC</span> <strong>Failure</strong> <em>Forest</em></summary><div><p>Forest score <b>0.628822</b> · frozen threshold 0.621293 · 3 preceding failures for this account and IP.</p><code>events/test.jsonl · 95</code><pre>{
+  &quot;id&quot;: &quot;e-51d9170e7544d3e64f6f727a&quot;,
+  &quot;time&quot;: &quot;2026-10-19T18:32:45Z&quot;,
+  &quot;account&quot;: &quot;acct-025&quot;,
+  &quot;ip&quot;: &quot;203.0.113.14&quot;,
+  &quot;outcome&quot;: &quot;failure&quot;,
+  &quot;device&quot;: &quot;d-3f22faf823bed01d43cf2fde&quot;,
+  &quot;country&quot;: &quot;DE&quot;
+}</pre></div></details><details><summary><small>LINE 96</small> <span>18:33:01 UTC</span> <strong>Success</strong> <em>R1 + R4 + Forest</em></summary><div><p>Forest score <b>0.636677</b> · frozen threshold 0.621293 · 4 preceding failures for this account and IP.</p><code>events/test.jsonl · 96</code><pre>{
+  &quot;id&quot;: &quot;e-9fdcf6ea0ac4a07c32742991&quot;,
+  &quot;time&quot;: &quot;2026-10-19T18:33:01Z&quot;,
+  &quot;account&quot;: &quot;acct-025&quot;,
+  &quot;ip&quot;: &quot;203.0.113.14&quot;,
+  &quot;outcome&quot;: &quot;success&quot;,
+  &quot;device&quot;: &quot;d-3f22faf823bed01d43cf2fde&quot;,
+  &quot;country&quot;: &quot;DE&quot;
+}</pre></div></details></section><section><h2>2. Check the inference</h2><details><summary><strong>What evidence supports the two ATT&amp;CK candidates?</strong></summary><div><p><b>T1110 · Brute Force.</b> Four failures in the preceding five minutes support a guessing hypothesis. A legitimate user retrying a password is also plausible.</p><p><b>T1078 · Valid Accounts.</b> The subsequent success combines the preceding failures with a historically rare hour. Confirm who controlled the session using independent sign-in or MFA evidence.</p></div></details>
+<details><summary><strong>Show the detector replay for line 96</strong></summary><div><p>6 of 6 checks matched when the trigger was replayed against 87 source records.</p><ul><li>Features: match</li><li>Rule hits: match</li><li>Model inputs: match</li><li>Model score: match</li><li>Model decision: match</li><li>Attack candidates: match</li></ul></div></details></section><section><h2>3. Read the two saved briefings</h2><p>Compare which facts each method puts first and what it asks the analyst to verify.</p><details><summary><strong>Deterministic template</strong></summary><div><h3>Observed</h3><ul><li>The successful login followed 4 failures for this account and IP in the preceding five minutes. <small>trigger line 96</small></li><li>Of 82 earlier successful logins for this account, 0 fell in the UTC hour of this success or either adjacent hour. <small>trigger line 96</small></li><li>The Isolation Forest score for this successful login was 0.636677 and met or exceeded the 0.621293 threshold. <small>trigger line 96</small></li></ul><h3>Missing information</h3><ul><li>User confirmation or independent session or MFA evidence of misuse.</li></ul><h3>Next check</h3><ul><li>Inspect the identity-provider sign-in and MFA records for the cited time.</li></ul></div></details><details><summary><strong>Local Llama 3.1 8B · recorded output</strong></summary><div><h3>Observed</h3><ul><li>The successful login followed 4 failures for this account and IP in the preceding five minutes. <small>trigger line 96</small></li><li>The Isolation Forest score for this successful login was 0.636677 and met or exceeded the 0.621293 threshold. <small>trigger line 96</small></li><li>Of 82 earlier successful logins for this account, 0 fell in the UTC hour of this success or either adjacent hour. <small>trigger line 96</small></li></ul><h3>Missing information</h3><ul><li>Identity-provider details and account-owner context for these attempts.</li><li>User confirmation or independent session or MFA evidence of misuse.</li></ul><h3>Next check</h3><ul><li>Inspect the identity-provider sign-in and MFA records for the cited time.</li></ul></div></details></section><details><summary><strong>Discuss a disposition</strong></summary><div><p>One defensible choice is <b>Monitor pending verification</b>. Cite the successful login on line 96, request sign-in and MFA records, and check the approved shift and time zone. Independent confirmation of misuse would change the disposition.</p></div></details><footer>Open <a href="http://127.0.0.1:8798/#case-e-51d9170e7544d3e64f6f727a">this case in the running EvidenceSOC application</a> to pin evidence and file your own assessment.</footer></main></html>
