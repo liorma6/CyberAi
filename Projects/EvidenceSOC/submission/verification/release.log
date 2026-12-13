@@ -1,0 +1,91 @@
+Linux 3.12.16
+numpy 2.3.5
+scipy 1.17.0
+scikit-learn 1.8.0
+joblib 1.5.3
+threadpoolctl 3.6.0
+$ node --version
+v24.24.0
+$ node --check evidencesoc.js
+$ python -m unittest discover -v
+test_cli_keeps_entire_case_on_inference_failure (test_case_review.CaseReviewTests.test_cli_keeps_entire_case_on_inference_failure) ... ok
+test_every_baseline_is_grounded_and_runs_offline (test_case_review.CaseReviewTests.test_every_baseline_is_grounded_and_runs_offline) ... ok
+test_score_alone_cannot_create_an_attack_hypothesis (test_case_review.CaseReviewTests.test_score_alone_cannot_create_an_attack_hypothesis) ... ok
+test_selected_facts_link_to_the_correct_rule_evidence (test_case_review.CaseReviewTests.test_selected_facts_link_to_the_correct_rule_evidence) ... ok
+test_wrong_references_checks_and_extra_claims_are_rejected (test_case_review.CaseReviewTests.test_wrong_references_checks_and_extra_claims_are_rejected) ... ok
+test_all_findings_match_detectors_and_replay_from_raw_event_lines (test_casebook.CaseTests.test_all_findings_match_detectors_and_replay_from_raw_event_lines) ... ok
+test_conditional_mapping (test_casebook.CaseTests.test_conditional_mapping) ... ok
+test_grouping_requires_actor_pair_or_shared_direct_evidence (test_casebook.CaseTests.test_grouping_requires_actor_pair_or_shared_direct_evidence) ... ok
+test_refresh_uses_one_revision_and_preserves_last_complete_cache (test_casebook.CatalogTests.test_refresh_uses_one_revision_and_preserves_last_complete_cache) ... ok
+test_git_build_matches_standalone_assets_and_detector_versions (test_cloud.CloudTests.test_git_build_matches_standalone_assets_and_detector_versions) ... ok
+test_import_rejections (test_cloud.CloudTests.test_import_rejections) ... ok
+test_live_review_validated_against_case_and_quota (test_cloud.CloudTests.test_live_review_validated_against_case_and_quota) ... ok
+test_persistent_import_and_staging (test_cloud.CloudTests.test_persistent_import_and_staging) ... ok
+test_published_files (test_cloud.CloudTests.test_published_files) ... ok
+test_seed42_and_rewritten_routes (test_cloud.CloudTests.test_seed42_and_rewritten_routes) ... ok
+test_published_profile_matches_regeneration_and_tampering_is_detected (test_dataset.DatasetTests.test_published_profile_matches_regeneration_and_tampering_is_detected) ... ok
+test_same_seed_same_bytes_different_seed_changes_data (test_dataset.DatasetTests.test_same_seed_same_bytes_different_seed_changes_data) ... ok
+test_splits_are_chronological_and_every_event_has_one_truth_owner (test_dataset.DatasetTests.test_splits_are_chronological_and_every_event_has_one_truth_owner) ... ok
+test_synthetic_records_reach_the_existing_case_builder (test_dataset.DatasetTests.test_synthetic_records_reach_the_existing_case_builder) ... ok
+test_adapter_distinguishes_review_and_placement (test_evidencesoc.EvidenceTests.test_adapter_distinguishes_review_and_placement) ... ok
+test_burst_citation_requires_the_success_and_all_failures (test_evidencesoc.EvidenceTests.test_burst_citation_requires_the_success_and_all_failures) ... ok
+test_fixture_and_grounding (test_evidencesoc.EvidenceTests.test_fixture_and_grounding) ... ok
+test_records_are_sorted_and_duplicate_ids_rejected (test_evidencesoc.EvidenceTests.test_records_are_sorted_and_duplicate_ids_rejected) ... ok
+test_time_window_and_entity_isolation (test_evidencesoc.EvidenceTests.test_time_window_and_entity_isolation) ... ok
+test_model_failure_does_not_block_evidence_or_the_next_review (test_evidencesoc_web.DeskHttpTests.test_model_failure_does_not_block_evidence_or_the_next_review) ... 127.0.0.1 - - [13/Dec/2026 17:26:10] "POST /api/cases/case-A/briefing HTTP/1.1" 403 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "POST /api/cases/case-A/briefing HTTP/1.1" 403 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "POST /api/cases/case-A/briefing HTTP/1.1" 429 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "POST /api/cases/case-A/briefing HTTP/1.1" 503 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "POST /api/cases/case-A/briefing HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /api/cases HTTP/1.1" 200 -
+ok
+test_queue_assets_and_offline_case (test_evidencesoc_web.DeskHttpTests.test_queue_assets_and_offline_case) ... 127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /api/cases HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /evidencesoc.js HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /evidencesoc.css HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /evidencesoc.webp HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /api/cases/case-A HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /api/cases/unknown HTTP/1.1" 404 -
+127.0.0.1 - - [13/Dec/2026 17:26:10] "GET /runs/dataset/truth/test.jsonl HTTP/1.1" 404 -
+ok
+test_blind_packets_and_scoring_require_two_complete_sheets (test_experiments.ExperimentTests.test_blind_packets_and_scoring_require_two_complete_sheets) ... ok
+test_clean_detector_reproduction (test_experiments.ExperimentTests.test_clean_detector_reproduction) ... ok
+test_only_verified_event_streams_survive_import_and_restart (test_experiments.ExperimentTests.test_only_verified_event_streams_survive_import_and_restart) ... ok
+test_portable_forms_preserve_the_blinded_study (test_experiments.ExperimentTests.test_portable_forms_preserve_the_blinded_study) ... ok
+test_equal_scores_share_one_decision (test_model.ForestTests.test_equal_scores_share_one_decision) ... ok
+test_only_prior_events_needed_to_freeze_and_score (test_model.ForestTests.test_only_prior_events_needed_to_freeze_and_score) ... ok
+test_report_matches_frozen_results (test_model.ForestTests.test_report_matches_frozen_results) ... ok
+test_canonical_report_without_test_files_or_training_labels (test_rules.RuleTests.test_canonical_report_without_test_files_or_training_labels) ... ok
+test_distinct_accounts_and_first_crossing (test_rules.RuleTests.test_distinct_accounts_and_first_crossing) ... ok
+test_hour_band_wraps_and_threshold_is_strict (test_rules.RuleTests.test_hour_band_wraps_and_threshold_is_strict) ... ok
+test_pair_threshold_expiry_and_evidence (test_rules.RuleTests.test_pair_threshold_expiry_and_evidence) ... ok
+test_prefix_only_and_observed_device_country_history (test_rules.RuleTests.test_prefix_only_and_observed_device_country_history) ... ok
+test_supporting_evidence_cannot_receive_detection_credit (test_rules.RuleTests.test_supporting_evidence_cannot_receive_detection_credit) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 10.727s
+
+OK
+$ python verify_evaluation.py
+PASS seed 42 test scenarios 1150 threshold 0.6212925754
+PASS seed 43 test scenarios 1147 threshold 0.6139114414
+PASS seed 44 test scenarios 1163 threshold 0.6053737393
+PASS baseline {'facts': 43, 'supported': 43, 'covered': 43, 'available': 60, 'incomplete_cases': 7}
+PASS llama {'facts': 51, 'supported': 51, 'covered': 51, 'available': 60, 'incomplete_cases': 3}
+PASS reviewer scoring {"R1": {"baseline": {"cases": 20, "mean_gap": 0.25, "mean_usefulness": 4}, "llama": {"cases": 20, "mean_gap": 0, "mean_usefulness": 3.4}, "paired_usefulness": {"llama_preferred": 5, "template_preferred": 9, "ties": 6}}, "R2": {"baseline": {"cases": 20, "mean_gap": 0.2, "mean_usefulness": 4.15}, "llama": {"cases": 20, "mean_gap": 0, "mean_usefulness": 3.7}, "paired_usefulness": {"llama_preferred": 3, "template_preferred": 7, "ties": 10}}, "preference_disagreements": ["case-e-27c1445c4d8ce2794d80c50f", "case-e-c1e08486a39069f493bb52ab", "case-e-82e301f023aa2c568f01af8f", "case-e-61b0d81fb60c498a61d9e4fe", "case-e-b21352aeaeeaa345cb9bb441", "case-e-0b563fd85d6f7fb7187cc428"]}
+PASS follow-up differences 8
+No live inference. Replay tests structured facts, not the correctness of recommendations.
+$ python replay.py
+{'case_id': 'case-e-17f4f88cddfe9121c37b2471', 'trigger_count': 1, 'first_trigger_utc': '2026-10-19T01:53:35+00:00', 'last_trigger_utc': '2026-10-19T01:53:35+00:00', 'accounts': ['acct-008'], 'source_ips': ['203.0.113.37'], 'technique_candidates': ['T1078'], 'number': 1, 'rules': ['R3', 'R4'], 'title': 'Unfamiliar device and country'}
+503 {'error': 'Cloud AI is disabled until the owner verifies the free AI tier.'}
+[(1, 'e-17f4f88cddfe9121c37b2471')]
+{'case_id': 'case-e-51d9170e7544d3e64f6f727a', 'trigger_count': 2, 'first_trigger_utc': '2026-10-19T18:32:45+00:00', 'last_trigger_utc': '2026-10-19T18:33:01+00:00', 'accounts': ['acct-025'], 'source_ips': ['203.0.113.14'], 'technique_candidates': ['T1078', 'T1110'], 'number': 11, 'rules': ['R1', 'R4'], 'title': 'Repeated sign-in failures'}
+503 {'error': 'Cloud AI is disabled until the owner verifies the free AI tier.'}
+[(92, 'e-30e0ee795486334bd5694a38'), (93, 'e-1a600807a78f49f2a261d6dc'), (94, 'e-379d2349a54e507383da6bc6'), (95, 'e-51d9170e7544d3e64f6f727a'), (96, 'e-9fdcf6ea0ac4a07c32742991')]
+$ node replay.cjs
+This briefing covers 3 of 3 detector observations.
+PASS case-e-17f4f88cddfe9121c37b2471 [ 1 ] Challenge — request independent evidence Monitor 503 fallback + validation + reload
+This briefing covers 3 of 4 detector observations. Review the remaining observations in Evidence trail.
+PASS case-e-51d9170e7544d3e64f6f727a [ 95, 96 ] Agree — approve the proposed check Escalate 503 fallback + validation + reload
+$ python prepare_vercel.py --public-only
+PASS release checks

@@ -1,0 +1,8 @@
+PASS seed 42 test scenarios 1150 threshold 0.6212925754
+PASS seed 43 test scenarios 1147 threshold 0.6139114414
+PASS seed 44 test scenarios 1163 threshold 0.6053737393
+PASS baseline {'facts': 43, 'supported': 43, 'covered': 43, 'available': 60, 'incomplete_cases': 7}
+PASS llama {'facts': 51, 'supported': 51, 'covered': 51, 'available': 60, 'incomplete_cases': 3}
+PASS reviewer scoring {"R1": {"baseline": {"cases": 20, "mean_gap": 0.25, "mean_usefulness": 4}, "llama": {"cases": 20, "mean_gap": 0, "mean_usefulness": 3.4}, "paired_usefulness": {"llama_preferred": 5, "template_preferred": 9, "ties": 6}}, "R2": {"baseline": {"cases": 20, "mean_gap": 0.2, "mean_usefulness": 4.15}, "llama": {"cases": 20, "mean_gap": 0, "mean_usefulness": 3.7}, "paired_usefulness": {"llama_preferred": 3, "template_preferred": 7, "ties": 10}}, "preference_disagreements": ["case-e-27c1445c4d8ce2794d80c50f", "case-e-c1e08486a39069f493bb52ab", "case-e-82e301f023aa2c568f01af8f", "case-e-61b0d81fb60c498a61d9e4fe", "case-e-b21352aeaeeaa345cb9bb441", "case-e-0b563fd85d6f7fb7187cc428"]}
+PASS follow-up differences 8
+No live inference. Replay tests structured facts, not the correctness of recommendations.
